@@ -26,17 +26,22 @@ MOODLE_COURSE = 11681
 MOODLE_CONTENTS = curl -s "$(MOODLE)?moodlewsrestformat=json&wsfunction=core_course_get_contents&courseid=$(MOODLE_COURSE)" \
 	--data-urlencode "wstoken=$$(tr -d '[:space:]' < ~/.config/moodle/token)"
 
-# Each broken link with section, activity and the link to edit the activity, then the summary
-MOODLE_REPORT = (.error_map[][] | . as $$error \
-	| "\(.status.code // .status.text) \(.url)", ($$contents[0][] | .name as $$section | .modules[] \
-	| select(any(.. | strings; contains($$error.url))) \
-	| "  \($$section) → \(.name)\n  https://moodle.hs-bochum.de/course/modedit.php?update=\(.id)\n")), \
-	"\(.errors) broken of \(.unique) links"
+# Each broken and each redirected link (lychee lists redirects only with -v) with section, activity and the link to
+# edit the activity, then the summary
+MOODLE_REPORT = def where($$url): $$contents[0][] | .name as $$section | .modules[] \
+	| select(any(.. | strings; contains($$url))) \
+	| "  \($$section) → \(.name)\n  https://moodle.hs-bochum.de/course/modedit.php?update=\(.id)\n"; \
+	(.error_map[][] | "\(.status.code // .status.text) \(.url)", where(.url)), \
+	(.redirect_map[][] | "\(.redirects[0].code) \(.origin) → \(.redirects[-1].url)", where(.origin)), \
+	"\(.errors) broken and \(.redirects) redirected of \(.unique) links", \
+	(select(.errors == 0 and .redirects == 0) | ["🎉","✨","🌈","🚀","🍀","🌟","🥳","💯","🦄","🌻"] as $$e \
+	| now as $$t | (($$t - ($$t | floor)) * 1000 | floor) as $$r \
+	| [range(3) | $$e[($$r + . * 7) % ($$e | length)]] | join(" "))
 
 check-moodle-links:
 	@contents=$$(mktemp); result=$$(mktemp); \
 	$(MOODLE_CONTENTS) > $$contents; \
-	jq -r '.. | strings' $$contents | lychee --no-progress --format json --exclude 'moodle\.hs-bochum\.de' - > $$result; \
+	jq -r '.. | strings' $$contents | lychee --no-progress -v --format json --exclude 'moodle\.hs-bochum\.de' - > $$result; \
 	status=$$?; \
 	jq -r --slurpfile contents $$contents '$(MOODLE_REPORT)' $$result; \
 	rm $$contents $$result; \
