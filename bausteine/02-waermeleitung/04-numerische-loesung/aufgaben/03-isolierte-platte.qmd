@@ -89,7 +89,7 @@ rank(K), nnodes(m)
 
 **Summe der Gleichungen.** Addiert man alle Gleichungen von $\mathbf{K} \hat{\boldsymbol{\theta}} = \mathbf{r}$, erhält man links wegen der Symmetrie
 $$
-\mathbf{1}\mtran \mathbf{K} \hat{\boldsymbol{\theta}} = (\mathbf{K} \cdot \mathbf{1})\mtran \hat{\boldsymbol{\theta}} = 0,
+\mathbf{1}\mtran \mathbf{K} \hat{\boldsymbol{\theta}} = \left(\mathbf{K} \cdot \mathbf{1}\right)\mtran \hat{\boldsymbol{\theta}} = 0,
 $$
 rechts aber $\mathbf{1}\mtran \mathbf{r} = w \cdot A = 1$. Das Gleichungssystem hat also überhaupt keine Lösung. Dass Julia trotzdem etwas ausrechnet, liegt an den Rundungsfehlern: Gerechnet wird mit einer Matrix, die nur fast singulär ist, und das Ergebnis ist ein riesiges Vielfaches von $\mathbf{1}$ mit kleinen Abweichungen.
 
