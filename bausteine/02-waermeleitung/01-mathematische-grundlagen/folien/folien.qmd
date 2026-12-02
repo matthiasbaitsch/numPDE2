@@ -1,0 +1,15 @@
+# Calculus in 2D: Gradient and divergence
+
+```{=typst}
+#notiz("notizen/NP 2D 00 Mathematische Grundlagen.pdf", 1)
+#notiz("notizen/NP 2D 00 Mathematische Grundlagen.pdf", 2)
+#notiz("notizen/NP 2D 00 Mathematische Grundlagen.pdf", 3)
+#notiz("notizen/NP 2D 00 Mathematische Grundlagen.pdf", 4)
+#notiz("notizen/NP 2D 00 Mathematische Grundlagen.pdf", 5)
+#notiz("notizen/NP 2D 00 Mathematische Grundlagen.pdf", 6)
+#notiz("notizen/NP 2D 00 Mathematische Grundlagen.pdf", 7)
+#notiz("notizen/NP 2D 00 Mathematische Grundlagen.pdf", 8)
+#notiz("notizen/NP 2D 00 Mathematische Grundlagen.pdf", 9)
+#notiz("notizen/NP 2D 00 Mathematische Grundlagen.pdf", 10)
+#notiz("notizen/NP 2D 00 Mathematische Grundlagen.pdf", 11)
+```

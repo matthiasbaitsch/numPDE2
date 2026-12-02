@@ -1,0 +1,47 @@
+::: {#exr-waermeabgabe-an-die-umgebung}
+## Wärmeabgabe an die Umgebung
+
+In Wirklichkeit gibt die Kupferscheibe aus der Aufgabe „Kupferscheibe in der Sonne“ (Dicke $t$) über Ober- und Unterseite Wärme an die Umgebung mit der Temperatur $\theta_U$ ab, je Seite mit dem Wärmeübergangskoeffizienten $h$. Dann lautet die Differentialgleichung
+$$
+-\lambda \operatorname{div} \nabla\theta + \frac{2h}{t} \, (\theta - \theta_U) = w.
+$$
+Der Rand $\Gamma$ wird weiterhin auf $0\,{}^\circ\mathrm{C}$ gekühlt.
+
+### Der zusätzliche Term
+
+Welche Einheit hat der zusätzliche Term? Begründen Sie den Faktor $\frac{2h}{t}$.
+
+::: {.lm-solution}
+Ein Stück der Scheibe mit der Grundfläche $\Delta A$ gibt über Ober- und Unterseite die Leistung $2 h (\theta - \theta_U) \Delta A$ ab. Bezogen auf sein Volumen $t \, \Delta A$ ist das $\frac{2h}{t} (\theta - \theta_U)$, eine Wärmesenke in $\mathrm{W/m^3}$ wie $w$. In der Energiebilanz steht damit $\operatorname{div} \mathbf{q} = w - \frac{2h}{t} (\theta - \theta_U)$, mit dem Gesetz von Fourier folgt die Differentialgleichung.
+:::
+
+### Schwache Form
+
+Leiten Sie die schwache Form her und geben Sie die Bilinearform $a$ und die Linearform $b$ an.
+
+::: {.lm-solution}
+Multiplizieren mit $\delta\theta \in V_0$ und Integrieren über $\Omega$. Nur der erste Term wird partiell integriert, der neue Term enthält keine Ableitungen und geht unverändert mit:
+$$
+\int_\Omega \lambda \nabla\theta \cdot \nabla\delta\theta \,\mathrm{d}A + \int_\Omega \frac{2h}{t} \, \theta \, \delta\theta \,\mathrm{d}A = \int_\Omega w \, \delta\theta \,\mathrm{d}A + \int_\Omega \frac{2h}{t} \, \theta_U \, \delta\theta \,\mathrm{d}A
+\quad \text{für alle } \delta\theta \in V_0.
+$$
+Der Randterm fällt wie bisher weg, weil $\delta\theta$ auf $\Gamma$ null ist. Also ist
+$$
+a(\theta, \delta\theta) = \int_\Omega \left(\lambda \nabla\theta \cdot \nabla\delta\theta + \frac{2h}{t} \, \theta \, \delta\theta\right) \mathrm{d}A,
+\qquad
+b(\delta\theta) = \int_\Omega \left(w + \frac{2h}{t} \, \theta_U\right) \delta\theta \,\mathrm{d}A.
+$$
+:::
+
+### Isolierter Rand
+
+Angenommen, der Rand der Scheibe wird nicht gekühlt, sondern ist isoliert. Dann gibt es keinen Dirichlet-Rand, der Randterm fällt wegen $q_n = 0$ weg, und auch $\delta\theta = 1$ ist eine zulässige Testfunktion. Berechnen Sie $a(1, 1)$ mit und ohne Wärmeabgabe an die Umgebung. Ist $a$ jeweils ein Skalarprodukt? Was bedeutet das physikalisch? Welcher Term der schwachen Form des Bohrpfahls entspricht dem neuen Term?
+
+::: {.lm-solution}
+Ohne Wärmeabgabe ist $a(1, 1) = \int_\Omega \lambda \nabla 1 \cdot \nabla 1 \,\mathrm{d}A = 0$, obwohl die Funktion $1$ nicht null ist: $a$ ist nicht positiv definit und damit kein Skalarprodukt. Mit Wärmeabgabe ist $a(1, 1) = \frac{2h}{t} \pi r^2 > 0$, und $a$ ist ein Skalarprodukt.
+
+Physikalisch: Ohne Wärmeabgabe und mit isoliertem Rand kann die Wärme der Sonne nirgends hin, es gibt keinen stationären Zustand. Mit Wärmeabgabe gibt die Scheibe die Wärme über ihre Fläche ab, auch ohne gekühlten Rand.
+
+Beim Bohrpfahl entspricht dem neuen Term der Term $\int_0^l C \cdot u \cdot \delta u \,\mathrm{d}x$: So wie der Boden den Pfahl entlang seines Mantels hält, hält die Umgebung die Temperatur der Scheibe über ihre Fläche.
+:::
+:::

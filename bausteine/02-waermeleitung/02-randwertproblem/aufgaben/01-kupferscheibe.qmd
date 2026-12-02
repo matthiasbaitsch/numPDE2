@@ -1,0 +1,62 @@
+::: {#exr-kupferscheibe}
+## Kupferscheibe in der Sonne
+
+Eine Kreisscheibe aus Kupfer mit dem Radius $r = 0.5\,\mathrm{m}$ und der Dicke $t = 2\,\mathrm{mm}$ liegt in der Sonne und nimmt dabei die Wärmestromdichte $q_s = 800\,\mathrm{W/m^2}$ auf. Ihr Rand wird auf $0\,{}^\circ\mathrm{C}$ gekühlt. Die Wärmeleitfähigkeit von Kupfer beträgt $\lambda = 400\,\mathrm{W/(m\,K)}$. Wir nehmen an, dass die Scheibe über Ober- und Unterseite keine Wärme an die Umgebung abgibt, und betrachten den stationären Zustand.
+
+1. Formulieren Sie das Randwertproblem für die Temperaturverteilung $\theta$ in der Scheibe. Wie groß ist die Wärmequelle $w$?
+
+    Tipp: Die Wärmequelle $w$ ist auf das Volumen bezogen.
+
+1. Bestimmen Sie die Lösung mit dem Ansatz
+    $$
+    \theta(x, y) = a + b \cdot (x^2 + y^2).
+    $$
+    Warum ist dieser Ansatz sinnvoll?
+
+1. Wie warm wird die Scheibe höchstens?
+
+1. Berechnen Sie die Wärmestromdichte $\mathbf{q}$ und daraus die Leistung, die am Rand abgeführt werden muss. Vergleichen Sie sie mit der Leistung, die die Scheibe von der Sonne aufnimmt.
+
+1. Was halten Sie von der Annahme, dass die Scheibe keine Wärme an die Umgebung abgibt?
+
+::: {.lm-solution}
+**Randwertproblem.** Die Sonne liefert pro Fläche $q_s$, verteilt auf die Dicke $t$ ergibt das die Wärmequelle
+$$
+w = \frac{q_s}{t} = \frac{800}{0.002}\,\mathrm{W/m^3} = 4 \cdot 10^5\,\mathrm{W/m^3}.
+$$
+Mit der Kreisscheibe $\Omega$ und ihrem Rand $\Gamma$, der ganz Dirichlet-Rand ist, lautet das Randwertproblem
+$$
+-\lambda \operatorname{div} \nabla \theta(x, y) = w \quad \text{für } (x, y) \in \Omega,
+\qquad
+\theta(x, y) = 0 \quad \text{für } (x, y) \in \Gamma.
+$$
+
+**Lösung.** Scheibe und Wärmequelle sind rotationssymmetrisch, die Temperatur hängt also nur vom Abstand zum Mittelpunkt ab. Der Ansatz ist die einfachste solche Funktion, deren Laplace-Operator nicht verschwindet. Mit
+$$
+\nabla \theta(x, y) = 2b \mmat{x \\ y},
+\qquad
+\operatorname{div} \nabla \theta(x, y) = 4b
+$$
+folgt aus der Differentialgleichung $-4 \lambda b = w$, also $b = -\frac{w}{4\lambda}$, und aus der Randbedingung $a + b r^2 = 0$, also $a = \frac{w r^2}{4 \lambda}$. Damit ist
+$$
+\theta(x, y) = \frac{w}{4 \lambda} \left(r^2 - x^2 - y^2\right).
+$$
+
+**Höchste Temperatur.** Sie liegt in der Mitte:
+$$
+\theta_{\max} = \theta(0, 0) = \frac{w r^2}{4 \lambda} = \frac{4 \cdot 10^5 \cdot 0.5^2}{4 \cdot 400}\,{}^\circ\mathrm{C} = 62.5\,{}^\circ\mathrm{C}.
+$$
+
+**Wärmebilanz.** Nach dem Gesetz von Fourier ist
+$$
+\mathbf{q}(x, y) = -\lambda \nabla \theta(x, y) = \frac{w}{2} \mmat{x \\ y},
+$$
+die Wärme fließt also radial nach außen. Auf dem Rand ist $\mathbf{n} = \frac{1}{r} (x, y)^\top$ und damit $q_n = \mathbf{q} \cdot \mathbf{n} = \frac{w r}{2} = 10^5\,\mathrm{W/m^2}$. Über die Randfläche $2 \pi r t$ fließt die Leistung
+$$
+\Phi = q_n \cdot 2 \pi r t = \frac{w r}{2} \cdot 2 \pi r t = q_s \cdot \pi r^2 = 800 \cdot \pi \cdot 0.5^2\,\mathrm{W} \approx 628\,\mathrm{W}.
+$$
+Das ist genau die Leistung, die die Scheibe von der Sonne aufnimmt: Im stationären Zustand fließt über den Rand ab, was im Inneren hinzukommt.
+
+**Annahme.** Sie ist fragwürdig. Über ihre große Ober- und Unterseite gibt die Scheibe durch Konvektion und Strahlung Wärme an die Umgebung ab. Bei einem Wärmeübergangskoeffizienten von etwa $10\,\mathrm{W/(m^2\,K)}$ je Seite und $60\,\mathrm{K}$ Temperaturunterschied zur Umgebung wären das $2 \cdot 10 \cdot 60\,\mathrm{W/m^2} = 1200\,\mathrm{W/m^2}$, mehr als die Scheibe von der Sonne aufnimmt. Das Modell überschätzt die Temperaturen also deutlich. Berücksichtigt man die Wärmeabgabe, kommt in der Differentialgleichung ein Term proportional zu $\theta$ hinzu.
+:::
+:::

@@ -1,0 +1,46 @@
+::: {#exr-integralsatz-von-gauss}
+## Integralsatz von Gauß für eine Kreisscheibe
+
+Gegeben sind die Kreisscheibe $\Omega$ mit dem Radius $r$ um den Ursprung, ihr Rand $\Gamma$ und das Vektorfeld
+$$
+\mathbf{v}(x, y) = \mmat{x \\ y}.
+$$
+Zeigen Sie, dass der Integralsatz von Gauß
+$$
+\int_\Omega \operatorname{div} \mathbf{v} \,\mathrm{d}A = \int_\Gamma \mathbf{v} \cdot \mathbf{n} \,\mathrm{d}s
+$$
+in diesem Fall gilt. Gehen Sie dazu so vor:
+
+1. Skizzieren Sie $\Omega$ und die Vektoren $\mathbf{v}$ in einigen Punkten auf dem Rand.
+
+1. Berechnen Sie $\operatorname{div} \mathbf{v}$ und damit die linke Seite.
+
+1. Bestimmen Sie den nach außen zeigenden Normaleneinheitsvektor $\mathbf{n}$ in einem Punkt $(x, y)$ auf $\Gamma$ und berechnen Sie damit die rechte Seite.
+
+1. Deuten Sie das Ergebnis anschaulich als Strömung: Was passiert im Inneren von $\Omega$, was am Rand?
+
+Tipp: Wenn der Integrand konstant ist, müssen Sie nicht integrieren.
+
+::: {.lm-solution}
+Die Vektoren zeigen radial nach außen und haben auf dem Rand die Länge $r$.
+
+Divergenz und linke Seite:
+$$
+\operatorname{div} \mathbf{v}(x, y) = \frac{\partial x}{\partial x} + \frac{\partial y}{\partial y} = 2,
+\qquad
+\int_\Omega \operatorname{div} \mathbf{v} \,\mathrm{d}A = \int_\Omega 2 \,\mathrm{d}A = 2 \cdot \pi r^2.
+$$
+
+Auf $\Gamma$ gilt $x^2 + y^2 = r^2$, der Normaleneinheitsvektor zeigt vom Mittelpunkt weg:
+$$
+\mathbf{n}(x, y) = \frac{1}{r} \mmat{x \\ y},
+\qquad
+\mathbf{v}(x, y) \cdot \mathbf{n}(x, y) = \frac{x^2 + y^2}{r} = r.
+$$
+Damit ist die rechte Seite
+$$
+\int_\Gamma \mathbf{v} \cdot \mathbf{n} \,\mathrm{d}s = \int_\Gamma r \,\mathrm{d}s = r \cdot 2 \pi r = 2 \pi r^2.
+$$
+Beide Seiten stimmen überein. Wegen $\operatorname{div} \mathbf{v} = 2 > 0$ ist jeder Punkt von $\Omega$ eine Quelle: Im Inneren wird produziert, und genau diese Menge fließt über den Rand nach außen ab.
+:::
+:::

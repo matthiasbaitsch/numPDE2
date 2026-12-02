@@ -1,0 +1,55 @@
+::: {#exr-testfunktionen}
+## Testfunktionen
+
+In der Aufgabe „Kupferscheibe in der Sonne“ haben Sie für eine Kreisscheibe $\Omega$ mit dem Radius $r$, deren Rand $\Gamma$ auf $0\,{}^\circ\mathrm{C}$ gekühlt wird, die Lösung
+$$
+\theta(x, y) = \frac{w}{4\lambda}\left(r^2 - x^2 - y^2\right)
+$$
+gefunden. Als Lösung des Randwertproblems erfüllt sie auch die schwache Form
+$$
+\int_\Omega \lambda \nabla\theta \cdot \nabla\delta\theta \,\mathrm{d}A = \int_\Omega w \, \delta\theta \,\mathrm{d}A
+\quad \text{für alle } \delta\theta \in V_0,
+$$
+wobei $V_0$ die Funktionen enthält, die auf $\Gamma$ null sind.
+
+Tipp: Hängt eine Funktion $f$ nur vom Abstand $\rho = \sqrt{x^2 + y^2}$ zum Mittelpunkt ab, können Sie die Scheibe in dünne Ringe mit dem Flächeninhalt $2 \pi \rho \,\mathrm{d}\rho$ zerlegen:
+$$
+\int_\Omega f \,\mathrm{d}A = \int_0^r f(\rho) \cdot 2 \pi \rho \,\mathrm{d}\rho.
+$$
+
+### Testfunktion, die auf dem Rand verschwindet
+
+Zeigen Sie, dass beide Seiten der schwachen Form für $\delta\theta(x, y) = r^2 - x^2 - y^2$ übereinstimmen.
+
+::: {.lm-solution}
+Mit
+$$
+\nabla\theta(x, y) = -\frac{w}{2\lambda} \mmat{x \\ y},
+\qquad
+\nabla\delta\theta(x, y) = -2 \mmat{x \\ y}
+$$
+ist $\lambda \nabla\theta \cdot \nabla\delta\theta = w (x^2 + y^2) = w \rho^2$ und $\delta\theta = r^2 - \rho^2$. Damit ist
+$$
+\int_\Omega \lambda \nabla\theta \cdot \nabla\delta\theta \,\mathrm{d}A = \int_0^r w \rho^2 \cdot 2 \pi \rho \,\mathrm{d}\rho = \frac{\pi w r^4}{2},
+\qquad
+\int_\Omega w \, \delta\theta \,\mathrm{d}A = \int_0^r w (r^2 - \rho^2) \cdot 2 \pi \rho \,\mathrm{d}\rho = 2 \pi w \left(\frac{r^4}{2} - \frac{r^4}{4}\right) = \frac{\pi w r^4}{2}.
+$$
+:::
+
+### Konstante Testfunktion
+
+Setzen Sie nun $\delta\theta(x, y) = 1$ ein. Warum stimmen die beiden Seiten nicht überein? Welcher Term aus der Herleitung der schwachen Form fehlt, und was bedeutet er physikalisch?
+
+::: {.lm-solution}
+Links steht $0$, weil $\nabla\delta\theta = \mathbf{0}$, rechts $\int_\Omega w \,\mathrm{d}A = \pi w r^2$. Die Testfunktion $\delta\theta = 1$ ist auf $\Gamma$ nicht null, liegt also nicht in $V_0$.
+
+Bei der Herleitung entsteht durch die partielle Integration
+$$
+\int_\Omega \lambda \nabla\theta \cdot \nabla\delta\theta \,\mathrm{d}A + \int_\Gamma q_n \, \delta\theta \,\mathrm{d}s = \int_\Omega w \, \delta\theta \,\mathrm{d}A
+\quad \text{mit} \quad q_n = -\lambda \nabla\theta \cdot \mathbf{n}.
+$$
+Der Randterm fällt nur weg, weil $\delta\theta$ auf dem Dirichlet-Rand null ist. Hier ist $\mathbf{n} = \frac{1}{r}(x, y)^\top$ und damit $q_n = \frac{w r}{2}$. Der Randterm ist also $\frac{w r}{2} \cdot 2 \pi r = \pi w r^2$, und mit ihm stimmen beide Seiten überein.
+
+Physikalisch ist $q_n$ die Wärmestromdichte über den Rand. Mit $\delta\theta = 1$ wird die schwache Form zur Energiebilanz der ganzen Scheibe: Was im Inneren hinzukommt, fließt über den Rand ab.
+:::
+:::

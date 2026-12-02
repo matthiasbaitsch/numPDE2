@@ -1,0 +1,154 @@
+```{julia}
+#| label: setup
+#| include: false
+using Revise
+using LinearAlgebra
+import CairoMakie
+using MMJMesh
+using MMJMesh.Plots
+using MMJMesh.Meshes
+include("src/fem.jl")
+include("src/heat.jl")
+```
+
+::: {#exr-element-waermeleitfaehigkeitsmatrix}
+## Element-Wärmeleitfähigkeitsmatrix und Quellvektor
+
+In dieser Aufgabe stellen Sie die Funktionen bereit, mit denen ein Dreieckselement seinen Beitrag zur Wärmeleitfähigkeitsmatrix $\mathbf{K}$ und zum Quellvektor $\mathbf{r}$ berechnet. Laden Sie hierfür das [Notebook](${work-files}) herunter, entpacken Sie es in den Ordner `projekt-aufgaben` und öffnen Sie es. Ergänzen Sie die Datei `src/fem.jl` vom Bohrpfahl um die Funktion für das Dreieckselement und legen Sie für die Funktionen zur Wärmeleitung die Datei `src/heat.jl` an. Entfernen Sie im Notebook das `#` vor den Zeilen mit `includet`, sobald es die jeweilige Datei gibt. Getestet werden die Funktionen im Notebook an einem Netz aus einem einzigen Dreieck.
+
+```{julia}
+coords = [0.0 1.2 0.3; 0.1 0.2 2.5]
+elts = [[1, 2, 3]]
+m = Mesh(coords, elts, 2)
+e = element(m, 1)
+```
+
+### B-Matrix
+
+Zeigen Sie, dass Sie die Elementmatrix
+$$
+\mathbf{K}^e = \lambda \cdot A_e \cdot
+\mmat{
+    \nabla N^e_1 \cdot \nabla N^e_1 &
+    \nabla N^e_1 \cdot \nabla N^e_2 &
+    \nabla N^e_1 \cdot \nabla N^e_3 \\[1ex]
+    \nabla N^e_1 \cdot \nabla N^e_2 &
+    \nabla N^e_2 \cdot \nabla N^e_2 &
+    \nabla N^e_2 \cdot \nabla N^e_3 \\[1ex]
+    \nabla N^e_1 \cdot \nabla N^e_3 &
+    \nabla N^e_2 \cdot \nabla N^e_3 &
+    \nabla N^e_3 \cdot \nabla N^e_3
+}
+$$
+mithilfe der B-Matrix
+$$
+\mathbf{B}^e = (\nabla N^e_1 \quad \nabla N^e_2 \quad \nabla N^e_3)
+$$
+in der Form
+$$
+\mathbf{K}^e = \lambda \cdot A_e \cdot \mathbf{B}^e{}\mtran \mathbf{B}^e
+$$
+berechnen können.
+
+Tipp: Verwenden Sie die Schreibweise
+$$
+\nabla N^e_{i} = \mmat{N^e_{i,1} \\[1ex] N^e_{i,2}}.
+$$
+Um Schreibarbeit zu sparen, können Sie den hochgestellten Index $e$ weglassen.
+
+::: {.lm-solution}
+Die B-Matrix hat zwei Zeilen und drei Spalten:
+$$
+\mathbf{B} = \mmat{N_{1,1} & N_{2,1} & N_{3,1} \\[1ex] N_{1,2} & N_{2,2} & N_{3,2}},
+\qquad
+\mathbf{B}\mtran = \mmat{N_{1,1} & N_{1,2} \\[1ex] N_{2,1} & N_{2,2} \\[1ex] N_{3,1} & N_{3,2}}.
+$$
+Der Eintrag in Zeile $i$ und Spalte $j$ von $\mathbf{B}\mtran \mathbf{B}$ ist Zeile $i$ von $\mathbf{B}\mtran$ mal Spalte $j$ von $\mathbf{B}$:
+$$
+\left(\mathbf{B}\mtran \mathbf{B}\right)_{ij} = N_{i,1} N_{j,1} + N_{i,2} N_{j,2} = \nabla N_i \cdot \nabla N_j.
+$$
+Das ist bis auf den Faktor $\lambda \cdot A_e$ genau der Eintrag der Elementmatrix.
+:::
+
+### Gradienten der Elementfunktionen
+
+Schreiben Sie die Funktion `grad_n(e)`, die für ein Dreieckselement `e` die Gradienten der Elementfunktionen als Zeilen einer $3 \times 2$-Matrix zurückgibt, also die Matrix $\mathbf{B}^e{}\mtran$. Verwenden Sie die Formeln aus der Aufgabe „Lineare Elementfunktionen auf dem Dreieck“. Die Funktion `coordinates(e)` liefert die Koordinaten der Knoten als Spalten einer $2 \times 3$-Matrix, `area(e)` den Flächeninhalt. Prüfen Sie Ihre Funktion mit dem Test im Notebook.
+
+::: {.lm-scaffold}
+```{julia}
+# ...
+```
+:::
+
+```{julia}
+gn_ref = [
+    -0.80701754 -0.31578947
+     0.84210526 -0.10526316
+    -0.03508772  0.42105263
+]
+gn = grad_n(e)
+println("grad_n ok: ", isapprox(gn, gn_ref, atol=1e-6))
+```
+
+::: {.lm-solution}
+Code von `grad_n` in `src/fem.jl` im Anhang. Die Funktion gehört nach `src/fem.jl`, weil sie nicht von der Wärmeleitung abhängt, sondern nur vom Dreieckselement.
+:::
+
+### Element-Wärmeleitfähigkeitsmatrix
+
+Implementieren Sie die Funktion `heat_ke(λ)`, die eine Funktion zurückgibt, mit der die Element-Wärmeleitfähigkeitsmatrix berechnet wird (vergleiche `pile_ke`). Prüfen Sie Ihre Funktion mit dem Test im Notebook.
+
+::: {.lm-scaffold}
+```{julia}
+# ...
+```
+:::
+
+```{julia}
+ke_ref = [
+     1.39122807 -1.19736842 -0.19385965
+    -1.19736842  1.33421053 -0.13684211
+    -0.19385965 -0.13684211  0.33070175
+]
+kefunc = heat_ke(1.3)
+println("heat_ke ok: ", isapprox(kefunc(e), ke_ref, atol=1e-6))
+```
+
+::: {.lm-solution}
+Code von `heat_ke` in `src/heat.jl` im Anhang.
+:::
+
+### Quellvektor
+
+Leiten Sie den Quellvektor $\mathbf{r}^e$ mit den Einträgen
+$$
+r^e_i = \int_{\Omega_e} w \cdot N^e_i \,\mathrm{d}A
+$$
+für eine konstante Wärmequelle $w$ her. Implementieren Sie dann die Funktion `heat_re(w)` und prüfen Sie sie mit dem Test im Notebook.
+
+Tipp: Sie können die Formel zur Berechnung des Volumens einer Pyramide verwenden.
+
+::: {.lm-scaffold}
+```{julia}
+# ...
+```
+:::
+
+```{julia}
+re_ref = [1.9475, 1.9475, 1.9475]
+refunc = heat_re(4.1)
+println("heat_re ok: ", isapprox(refunc(e), re_ref, atol=1e-6))
+```
+
+::: {.lm-solution}
+Der Graph von $N^e_i$ über dem Dreieck ist eine Pyramide mit der Grundfläche $A_e$ und der Höhe 1. Ihr Volumen ist das Integral:
+$$
+r^e_i = w \int_{\Omega_e} N^e_i \,\mathrm{d}A = w \cdot \frac{1}{3} \cdot A_e \cdot 1,
+\qquad
+\mathbf{r}^e = \frac{w A_e}{3} \mmat{1 \\ 1 \\ 1}.
+$$
+Jeder Knoten erhält also ein Drittel der Wärme, die im Element entsteht.
+
+Code von `heat_re` in `src/heat.jl` im Anhang.
+:::
+:::

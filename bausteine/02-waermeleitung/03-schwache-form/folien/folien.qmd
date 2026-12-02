@@ -1,0 +1,8 @@
+# Multiply and integrate: Weak form
+
+```{=typst}
+#notiz("notizen/NP 2D 02 Heat conduction_ Weak formulation.pdf", 2)
+#notiz("notizen/NP 2D 02 Heat conduction_ Weak formulation.pdf", 3)
+#notiz("notizen/NP 2D 02 Heat conduction_ Weak formulation.pdf", 4)
+#notiz("notizen/NP 2D 02 Heat conduction_ Weak formulation.pdf", 5)
+```
