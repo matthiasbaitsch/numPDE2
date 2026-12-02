@@ -1,44 +1,21 @@
-options:
-  work-files:
-    values: [notebook, folder]
-    default: notebook
-
-quarto-files:
-  - name: "${base-name}-${exercises}"
+procedure:
+  - action: quarto-file
+    name: "${base-name}-${exercises}"
     title: "${exercise-sheet} ${n}"
     subtitle: "${full-title}"
     process: [exercise-sheet]
-    link: "${exercise-sheet}"
+    teacher-link-pages-label: "${exercise-sheet}"
 
-  - name: "${base-name}-${exercises}-${solution}-${hash}"
+  - action: quarto-file
+    name: "${base-name}-${exercises}-${solution}-${hash}"
     title: "${solutions-to-exercise-sheet} ${n}"
     subtitle: "${full-title}"
     process: [exercise-solution, attach-src, show-markers]
-    link: "${solution-label}"
+    teacher-link-pages-label: "${solution-label}"
 
-  - name: "${base-name}-${exercises}-${preview}-${hash}" 
+  - action: quarto-file
+    name: "${base-name}-${exercises}-${preview}-${hash}"
     title: "${exercise-sheet} ${n}"
     subtitle: "${full-title}"
     process: [attach-src, show-markers]
-    link: "${preview-label}"
-
-  - when: { work-files: notebook }
-    name: "${base-name}-${exercises}"
-    title: "${exercise-sheet} ${n}"
-    process: [exercise-scaffold]
-    format: ipynb
-    zip: true
-    provides: work-files
-
-  - when: { work-files: folder }
-    name: "${base-name}-${exercises}/${name}-${exercises}"
-    title: "${exercise-sheet} ${n}"
-    process: [exercise-scaffold]
-
-archives:
-  - when: { work-files: folder }
-    name: "${base-name}-${exercises}"
-    provides: work-files
-    add:
-      - /_templates/exercises/_quarto.yml
-      - /_templates/exercises/exercises.code-workspace: "${name}-${exercises}.code-workspace"
+    teacher-link-pages-label: "${preview-label}"

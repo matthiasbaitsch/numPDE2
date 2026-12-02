@@ -1,6 +1,6 @@
 # Logical name → names tried, upward from the collection folder
 names:
-  building-blocks: [building-blocks, bausteine]
+  source-material: [source-material, bausteine]
 
 # Collection folder → language of the words in recipes and steps (words/<language>.yml); default en
 collection-languages:
@@ -8,19 +8,14 @@ collection-languages:
   aufgaben: de
   slides: en
   folien: de
+  notes: en
+  skript: de
 
-# Collection folder → recipe
-collection-recipes:
+# Collection folder → compartment
+compartments:
   exercises: exercises
-  aufgaben: exercises
+  aufgaben: aufgaben
   slides: slides
-  folien: slides
-
-# Recipe → collection folder → ingredient folder
-ingredient-folders:
-  exercises:
-    exercises: exercises
-    aufgaben: aufgaben
-  slides:
-    slides: slides
-    folien: folien
+  folien: folien
+  notes: notes
+  skript: skript

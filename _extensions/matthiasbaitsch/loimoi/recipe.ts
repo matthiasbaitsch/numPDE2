@@ -1,67 +1,76 @@
-import { Action, Placeholders } from "./actions/action.ts";
-import { Archive } from "./actions/archive.ts";
-import { QuartoFile } from "./actions/quarto-file.ts";
-import { Basket } from "./basket.ts";
-import { CodeReplacement } from "./code-replacement.ts";
+import { Action } from "./actions/action.ts";
+import { ArchiveAction } from "./actions/archive-action.ts";
+import { NotebookAction } from "./actions/notebook-action.ts";
+import { QuartoFileAction } from "./actions/quarto-file-action.ts";
 import { ProductFolder } from "./product-folder.ts";
-import { existsSync } from "jsr:@std/fs@1";
+import type { Job } from "./job-planner.ts";
 import { join } from "jsr:@std/path@1";
-import { readYaml, Yaml } from "./utilities.ts";
+import { configFile, readYaml, Yaml } from "./utilities.ts";
 
-interface Option {
-  values: string[];
-  default: string;
+// A recipe file with the recipe it includes resolved
+interface Definition {
+  parameters: Yaml;
+  procedure: Yaml[];
 }
 
 export class Recipe {
-  readonly actions: Action[];
-  readonly folder: string;
+  readonly procedure: Action[]; // the actions in the order of the recipe
 
-  constructor(actions: Action[], folder: string) {
-    this.actions = actions;
-    this.folder = folder;
+  constructor(procedure: Action[]) {
+    this.procedure = procedure;
   }
 
-  // Only the actions whose `when` matches the options
-  static read(
-    file: string,
-    options: Record<string, string>,
-    folder: string,
-    replacements: CodeReplacement[],
-  ): Recipe {
-    if (!existsSync(file)) throw new Error(`Recipe not found: ${file}`);
-    const yaml = readYaml(file);
-    const chosen = choose((yaml.options ?? {}) as Record<string, Option>, options, file);
-    const matches = (entry: Yaml) =>
-      Object.entries((entry.when ?? {}) as Yaml).every(([option, value]) => chosen[option] === value);
-    const quartoFiles = ((yaml["quarto-files"] ?? []) as Yaml[]).filter(matches);
-    const archives = ((yaml.archives ?? []) as Yaml[]).filter(matches);
-    const actions = [
-      ...quartoFiles.map((entry) => new QuartoFile(entry, replacements)),
-      ...archives.map((entry) => new Archive(entry)),
-    ];
-    return new Recipe(actions, folder);
+  // The recipe `name` for the collection in `folder`, its parameters filled in: the value from `parameters`,
+  // otherwise the declared default
+  static read(name: string, folder: string, parameters: Yaml): Recipe {
+    const definition = readDefinition(name, folder);
+    const values = { ...definition.parameters, ...parameters };
+    return new Recipe(definition.procedure.map((settings) => createAction(fillParameters(settings, values) as Yaml)));
   }
 
-  // In the folder of the product; the placeholders from `provides` are known before the first action runs
-  run(basket: Basket, placeholders: Placeholders): void {
-    const folder = new ProductFolder(join(this.folder, placeholders["folder-name"]));
+  // In the folder of the product on the shelf, only the actions that run for its kit; the values from `provides` are
+  // known before the first action runs
+  run(job: Job, shelfFolder: string): void {
+    const folder = new ProductFolder(join(shelfFolder, job.sheet["folder-name"]));
     Deno.mkdirSync(folder.folder);
-    const values = { ...placeholders };
-    for (const action of this.actions) {
+    const actions = this.procedure.filter((action) => action.runs(job.kit));
+    const values = { ...job.sheet };
+    for (const action of actions) {
       if (action.provides !== undefined) values[action.provides] = action.file(values);
     }
-    for (const action of this.actions) action.run(basket, values, folder);
+    for (const action of actions) action.run(job.kit, values, folder);
   }
 }
 
-// Given options checked against the declared ones, defaults for the others
-function choose(declared: Record<string, Option>, given: Record<string, string>, file: string) {
-  for (const [name, value] of Object.entries(given)) {
-    if (!(name in declared)) throw new Error(`Unknown option ${name} for recipe ${file}`);
-    if (!declared[name].values.includes(value)) throw new Error(`Unknown value ${value} of option ${name}`);
+// The actions of the included recipe come first; on the same parameter, the including recipe's default wins
+function readDefinition(name: string, folder: string): Definition {
+  const yaml = readYaml(configFile(`recipes/${name}.yml`, folder));
+  const included = yaml.include === undefined
+    ? { parameters: {}, procedure: [] }
+    : readDefinition(yaml.include as string, folder);
+  return {
+    parameters: { ...included.parameters, ...(yaml.parameters ?? {}) as Yaml },
+    procedure: [...included.procedure, ...(yaml.procedure ?? []) as Yaml[]],
+  };
+}
+
+// A value that is exactly `${parameter}` replaced by the parameter's value, also in lists and maps; other placeholders
+// stay for the product sheet
+function fillParameters(value: unknown, parameters: Yaml): unknown {
+  if (typeof value === "string") {
+    const key = value.match(/^\$\{([\w-]+)\}$/)?.[1];
+    return key !== undefined && key in parameters ? parameters[key] : value;
   }
-  const chosen: Record<string, string> = {};
-  for (const [name, option] of Object.entries(declared)) chosen[name] = given[name] ?? option.default;
-  return chosen;
+  if (Array.isArray(value)) return value.map((item) => fillParameters(item, parameters));
+  if (typeof value === "object" && value !== null) {
+    return Object.fromEntries(Object.entries(value).map(([key, item]) => [key, fillParameters(item, parameters)]));
+  }
+  return value;
+}
+
+// An entry of `procedure`, by its key `action`: `quarto-file`, `notebook` or `archive`
+function createAction(settings: Yaml): Action {
+  if (settings.action === "archive") return new ArchiveAction(settings);
+  if (settings.action === "notebook") return new NotebookAction(settings);
+  return new QuartoFileAction(settings);
 }

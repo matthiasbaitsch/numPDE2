@@ -1,0 +1,15 @@
+include: exercises
+
+parameters:
+  add: [] # e.g. templates
+
+procedure:
+  - action: quarto-file
+    name: "${base-name}-${exercises}/${name}-${exercises}"
+    title: "${exercise-sheet} ${n}"
+    process: [exercise-scaffold, replace-code]
+
+  - action: archive
+    name: "${base-name}-${exercises}"
+    provides: work-files
+    add: "${add}"

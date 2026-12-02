@@ -1,8 +1,7 @@
-import { Basket } from "../basket.ts";
+import { ProductSheet } from "../product-sheet-maker.ts";
 import { ProductFolder } from "../product-folder.ts";
+import { SourceKit } from "../source-kit.ts";
 import { Yaml } from "../utilities.ts";
-
-export type Placeholders = Record<string, string>;
 
 export abstract class Action {
   readonly name: string;
@@ -14,7 +13,12 @@ export abstract class Action {
   }
 
   // The file this action writes, relative to the folder
-  abstract file(placeholders: Placeholders): string;
+  abstract file(sheet: ProductSheet): string;
 
-  abstract run(basket: Basket, placeholders: Placeholders, folder: ProductFolder): void;
+  // Whether the action runs for the product of `kit`
+  runs(_kit: SourceKit): boolean {
+    return true;
+  }
+
+  abstract run(kit: SourceKit, sheet: ProductSheet, folder: ProductFolder): void;
 }

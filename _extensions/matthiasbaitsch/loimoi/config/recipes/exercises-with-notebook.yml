@@ -1,0 +1,8 @@
+include: exercises
+
+procedure:
+  - action: notebook
+    name: "${base-name}-${exercises}"
+    title: "${exercise-sheet} ${n}"
+    process: [exercise-scaffold, replace-code]
+    provides: work-files

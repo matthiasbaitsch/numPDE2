@@ -1,0 +1,19 @@
+include: slides
+
+parameters:
+  links:
+    "${notebook-label}": "${work-files}"
+
+procedure:
+  - action: notebook # filled in in class
+    from: _notebook
+    name: "${base-name}-${slides}"
+    title: "${full-title}"
+    process: [notebook-scaffold, replace-code]
+    provides: work-files
+
+  - action: notebook # final state
+    from: _notebook
+    name: "${base-name}-${slides}-${solution}-${hash}"
+    title: "${full-title}"
+    process: [notebook-solution, replace-code]

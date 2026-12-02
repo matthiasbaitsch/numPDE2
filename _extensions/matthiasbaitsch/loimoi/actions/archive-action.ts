@@ -1,14 +1,15 @@
 import { existsSync } from "jsr:@std/fs@1";
 import { basename, join, relative } from "jsr:@std/path@1";
-import { Basket } from "../basket.ts";
 import { ProductFolder } from "../product-folder.ts";
+import { SourceKit } from "../source-kit.ts";
 import { replacePlaceholders, studentFiles, Yaml } from "../utilities.ts";
-import { Action, Placeholders } from "./action.ts";
+import { ProductSheet } from "../product-sheet-maker.ts";
+import { Action } from "./action.ts";
 
 // An entry of `add`: a path, or a path with a new name
 type Entry = string | Record<string, string>;
 
-export class Archive extends Action {
+export class ArchiveAction extends Action {
   readonly add: Entry[];
 
   constructor(settings: Yaml) {
@@ -16,17 +17,17 @@ export class Archive extends Action {
     this.add = (settings.add ?? []) as Entry[];
   }
 
-  file(placeholders: Placeholders): string {
-    return `${replacePlaceholders(this.name, placeholders)}.zip`;
+  file(sheet: ProductSheet): string {
+    return `${replacePlaceholders(this.name, sheet)}.zip`;
   }
 
   // Zips the folder `name`, which other actions may have filled, with the files of `add`
-  run(basket: Basket, placeholders: Placeholders, folder: ProductFolder): void {
-    const name = replacePlaceholders(this.name, placeholders);
+  run(kit: SourceKit, sheet: ProductSheet, folder: ProductFolder): void {
+    const name = replacePlaceholders(this.name, sheet);
     for (const entry of this.add) {
       const [source, newName] = typeof entry === "string" ? [entry, undefined] : Object.entries(entry)[0];
-      const path = join(name, replacePlaceholders(newName ?? basename(source), placeholders));
-      for (const file of sources(basket, source)) copy(file, folder, path);
+      const path = join(name, replacePlaceholders(newName ?? basename(source), sheet));
+      for (const file of sources(kit, source)) copy(file, folder, path);
     }
     folder.zipFolder(name);
   }
@@ -41,8 +42,8 @@ function copy(source: string, folder: ProductFolder, path: string): void {
   }
 }
 
-// A leading `/` means relative to `building-blocks/`, otherwise relative to the ingredients of the product
-function sources(basket: Basket, source: string): string[] {
-  if (source.startsWith("/")) return [join(basket.ingredients[0].rootFolder, source)];
-  return basket.ingredients.map((ingredient) => ingredient.absolutePath(source)).filter((path) => existsSync(path));
+// A leading `/` means relative to the source material folder, otherwise relative to the compartments of the product
+function sources(kit: SourceKit, source: string): string[] {
+  if (source.startsWith("/")) return [join(kit.compartments[0].rootFolder, source)];
+  return kit.compartments.map((compartment) => compartment.absolutePath(source)).filter((path) => existsSync(path));
 }

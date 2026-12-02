@@ -1,0 +1,30 @@
+# The keys allowed in each configuration file and their defaults; without a value, no fixed default
+
+# _loimoi.yml and _collection.yml
+common-course-collection:
+  lang:
+  name: "${block-path}"
+  base-name: "${folder-name}"
+  folder-name: "${nn}-${name}"
+  link-format: html
+
+# _loimoi.yml
+course:
+  site:
+  shelf: c
+  source-material:
+
+# _collection.yml
+collection:
+  first-number: 1
+  recipe:
+  parameters: {}
+  compartment:
+  products:
+
+# product entry in _collection.yml
+product:
+  name:
+  blocks:
+  group-title:
+  product-title:
