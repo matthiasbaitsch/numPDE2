@@ -13,6 +13,19 @@ render-folien:
 render-veranstaltung:
 	quarto render lernpfad/veranstaltung
 
+# Preview of one file in bausteine/ with the format of its folder (options of the slides in bausteine/_metadata.yml),
+# the course slides in bausteine/veranstaltung with the format from their header, e.g.
+# make preview FILE=bausteine/01-bohrpfahl/01-grundlagen/folien/folien.qmd
+# In VS Code the default build task (Cmd+Shift+B, .vscode/tasks.json) runs it for the open file
+preview:
+	@case "$(FILE)" in \
+		*/veranstaltung/*) to= ;; \
+		*/folien/*) to="--to tinh-slides-typst" ;; \
+		*/aufgaben/*) to="--to tinh-assignments-html" ;; \
+		*) echo "FILE must be in a folder folien/ or aufgaben/: $(FILE)"; exit 1 ;; \
+	esac; \
+	quarto preview "$(FILE)" $$to
+
 # Teacher link pages of loi-moi (links.html, links-site.html in lernpfad/), not published
 write-teacher-link-pages:
 	quarto run _extensions/matthiasbaitsch/loimoi/write-teacher-link-pages.ts lernpfad

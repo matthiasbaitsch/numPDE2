@@ -1,0 +1,14 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Preview",
+      "detail": "Preview der offenen Datei mit dem Format ihres Ordners (folien/, aufgaben/), siehe make preview",
+      "type": "shell",
+      "command": "make preview FILE='${file}'",
+      "options": { "cwd": "${workspaceFolder}" },
+      "problemMatcher": [],
+      "group": { "kind": "build", "isDefault": true }
+    }
+  ]
+}
