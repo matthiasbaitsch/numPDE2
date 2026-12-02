@@ -1,0 +1,10 @@
+project:
+  type: default
+  output-dir: ../../__output/lernpfad/veranstaltung
+  render:
+    - c/**/*.qmd
+
+metadata-files:
+  - ../_common.yml
+
+# Format im Kopf jedes Foliensatzes (Typst oder Reveal.js)

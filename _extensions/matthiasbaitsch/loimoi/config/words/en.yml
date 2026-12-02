@@ -3,6 +3,7 @@ exercise-sheet: Exercise sheet
 solutions-to-exercise-sheet: Solutions to exercise sheet
 exercises: exercises
 slides: slides
+project: project
 solution: solution
 preview: preview
 appendix: Appendix
@@ -10,4 +11,5 @@ solution-label: Solution
 preview-label: Preview
 slides-label: Slides
 notebook-label: Notebook
+project-label: Project
 notes-label: Notes

@@ -4,7 +4,7 @@ import { Configuration } from "./configuration.ts";
 import { Conventions } from "./conventions.ts";
 import { Recipe } from "./recipe.ts";
 import { CollectionSettings, CourseSettings, ProductSettings } from "./settings.ts";
-import { ancestors, configFile, readYaml, Yaml } from "./utilities.ts";
+import { ancestors, builtInConfigFile, configFile, readYaml, Yaml } from "./utilities.ts";
 
 export class SettingsResolver {
   readonly learningMaterialFolder: string;
@@ -52,7 +52,7 @@ export class SettingsResolver {
       shelfFolder: join(folder, course.shelfName),
       site: course.site,
       sourceMaterialFolder: course.sourceMaterialFolder,
-      words: readYaml(configFile(`words/${lang}.yml`, folder)) as Record<string, string>,
+      words: words(lang, folder),
     };
   }
 
@@ -82,6 +82,12 @@ export function resolve(names: string[], folder: string): string {
     throw new Error(`Expected one of ${names.join(", ")} upward from ${folder}, found ${matches.length}`);
   }
   return matches[0];
+}
+
+// The built-in words in `lang`, own ones override them one by one
+function words(lang: string, folder: string): Record<string, string> {
+  const path = `words/${lang}.yml`;
+  return { ...readYaml(builtInConfigFile(path)), ...readYaml(configFile(path, folder)) } as Record<string, string>;
 }
 
 // The Quarto configuration of the project in `folder` as Quarto resolves it (with `metadata-files`)

@@ -1,0 +1,9 @@
+# Gemeinsame Einstellungen der Collections, eingebunden mit metadata-files in */_quarto.yml. Überschreibt die
+# _quarto.yml, deshalb nur, was alle gleich haben; Pfade relativ zum Ordner der Collection
+project:
+  pre-render: _extensions/matthiasbaitsch/loimoi/pre-render.ts
+
+lang: de
+
+author:
+  - Matthias Baitsch

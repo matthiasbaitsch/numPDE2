@@ -25,7 +25,9 @@ export class Recipe {
   static read(name: string, folder: string, parameters: Yaml): Recipe {
     const definition = readDefinition(name, folder);
     const values = { ...definition.parameters, ...parameters };
-    return new Recipe(definition.procedure.map((settings) => createAction(fillParameters(settings, values) as Yaml)));
+    return new Recipe(
+      definition.procedure.map((settings) => createAction(fillParameters(settings, values) as Yaml, folder)),
+    );
   }
 
   // In the folder of the product on the shelf, only the actions that run for its kit; the values from `provides` are
@@ -69,8 +71,8 @@ function fillParameters(value: unknown, parameters: Yaml): unknown {
 }
 
 // An entry of `procedure`, by its key `action`: `quarto-file`, `notebook` or `archive`
-function createAction(settings: Yaml): Action {
-  if (settings.action === "archive") return new ArchiveAction(settings);
+function createAction(settings: Yaml, collectionFolder: string): Action {
+  if (settings.action === "archive") return new ArchiveAction(settings, collectionFolder);
   if (settings.action === "notebook") return new NotebookAction(settings);
   return new QuartoFileAction(settings);
 }

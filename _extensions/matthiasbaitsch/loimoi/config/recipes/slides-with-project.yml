@@ -1,0 +1,17 @@
+include: slides
+
+parameters:
+  add: [] # e.g. templates, extensions
+  links:
+    "${project-label}": "${project-files}"
+
+procedure:
+  - action: quarto-file # the slides as the students render them
+    name: "${base-name}-${project}/${name}"
+    title: "${full-title}"
+    process: [replace-code]
+
+  - action: archive
+    name: "${base-name}-${project}"
+    provides: project-files
+    add: "${add}"

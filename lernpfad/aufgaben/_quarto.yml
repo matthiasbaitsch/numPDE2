@@ -1,11 +1,12 @@
 project:
   type: default
   output-dir: ../../__output/lernpfad/aufgaben
-  pre-render: _extensions/matthiasbaitsch/loimoi/pre-render.ts
   render:
     - c/**/*.qmd
 
-lang: de
+metadata-files:
+  - ../_common.yml
+
 engine: julia
 
 execute:
@@ -13,9 +14,6 @@ execute:
   freeze: auto
 
 fig-align: center
-
-author:
-  - Matthias Baitsch
 
 crossref:
   exr-title: "Aufgabe"

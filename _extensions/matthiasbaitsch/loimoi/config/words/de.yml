@@ -3,6 +3,7 @@ exercise-sheet: Aufgabenblatt
 solutions-to-exercise-sheet: Lösungen zu Aufgabenblatt
 exercises: aufgaben
 slides: folien
+project: projekt
 solution: loesung
 preview: vorschau
 appendix: Anhang
@@ -10,4 +11,5 @@ solution-label: Lösung
 preview-label: Vorschau
 slides-label: Folien
 notebook-label: Notebook
+project-label: Projekt
 notes-label: Skript

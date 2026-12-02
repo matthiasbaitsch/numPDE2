@@ -14,7 +14,7 @@ export class InsertLinksPage implements ProcessingStep {
   run(doc: QmdDocument): QmdDocument {
     const lines = Object.entries(this.links)
       .filter(([, file]) => !file.includes("${"))
-      .flatMap(([label, file]) => [`[${label}](${file})`, ""]);
+      .flatMap(([label, file]) => [`[⬇ ${label}](${file}){download="${file}"}`, ""]);
     if (lines.length === 0) return doc;
     return new QmdDocument(doc.header, [new QmdText(lines), ...doc.nodes]);
   }

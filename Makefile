@@ -1,20 +1,24 @@
-render: render-aufgaben render-folien render-veranstaltung
-
-prepare-render:
-	cd skripte && julia -t1 --project make-learning-path.jl || exit 1
+# All collections, then the link pages; render-* alone without the link pages
+render: render-aufgaben render-folien render-veranstaltung write-teacher-link-pages
 
 # Own project, loi-moi prepares c/ from bausteine/*/aufgaben as pre-render
 render-aufgaben:
 	quarto render lernpfad/aufgaben
 
-render-folien: prepare-render
-	quarto render lernpfad/folien/c
+# Own project, loi-moi prepares c/ from bausteine/*/folien as pre-render
+render-folien:
+	quarto render lernpfad/folien
 
-render-veranstaltung: prepare-render
-	quarto render lernpfad/veranstaltung/c
+# Own project, loi-moi prepares c/ from bausteine/veranstaltung/*/folien as pre-render
+render-veranstaltung:
+	quarto render lernpfad/veranstaltung
 
-# Check the published pages from the link page of loi-moi (written by render-aufgaben) and the links on them, with
-# lychee (brew install lychee), also run on GitHub after deploying
+# Teacher link pages of loi-moi (links.html, links-site.html in lernpfad/), not published
+write-teacher-link-pages:
+	quarto run _extensions/matthiasbaitsch/loimoi/write-teacher-link-pages.ts lernpfad
+
+# Check the published pages from the link page of loi-moi (written by write-teacher-link-pages) and the links on
+# them, with lychee (brew install lychee), also run on GitHub after deploying
 check-links:
 	grep -o 'https://matthiasbaitsch\.github\.io/[^"<]*\.html' lernpfad/links-site.html | sort -u \
 		| xargs lychee --no-progress --max-retries 5 --retry-wait-time 10
@@ -53,16 +57,13 @@ update-extension:
 	quarto update matthiasbaitsch/quarto-loi-moi --no-prompt
 	quarto use brand matthiasbaitsch/hsbo-brand --force
 
-# Copy Project.toml, Manifest.toml, instantiate.jl and workspace file from bausteine/00-templates to all
-# project folders, including the folder structure for the students (lernpfad/veranstaltung/*/zip/*/projekt-*).
-# Workspace name in bausteine from folder and block without number (aufgaben-grundlagen), in the folder structure like the folder.
-copy-templates:
-	julia skripte/copy-templates.jl
-
-# At the start of the semester: update package versions (also MMJMesh main) in the template manifest and distribute
+# At the start of the semester: update package versions (also MMJMesh main) in the root folder and copy Project.toml
+# and Manifest.toml into the project folders of the students' folder structure
+STUDENT_FOLDERS = bausteine/veranstaltung/ordner-einrichten/folien/zip/numerik-partieller-dgln
 update-packages:
-	julia --project=bausteine/00-templates -e 'using Pkg; Pkg.update()'
-	julia skripte/copy-templates.jl
+	julia --project=. -e 'using Pkg; Pkg.update()'
+	cp Project.toml Manifest.toml $(STUDENT_FOLDERS)/projekt-aufgaben
+	cp Project.toml Manifest.toml $(STUDENT_FOLDERS)/projekt-folien
 
 clean:
 	rm -rf lernpfad/*/c

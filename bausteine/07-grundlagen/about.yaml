@@ -1,9 +1,0 @@
-teil: Wärmeleitung
-titel: Grundlagen
-
-inhalt:
-  - Mathematische Grundlagen in 2D
-  - Randwertproblem und schwache Form der Wärmeleitung
-  - Finite-Elemente-Formulierung
-
-dauer: 1

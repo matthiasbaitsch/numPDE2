@@ -1,4 +1,4 @@
-# Kopie aus lernpfad/folien/_metadata.yml, damit sich die Folien direkt in bausteine/ ansehen lassen:
+# Kopie aus lernpfad/folien/_quarto.yml, damit sich die Folien direkt in bausteine/ ansehen lassen:
 # quarto preview bausteine/NN-thema/folien/folien.qmd --to tinh-slides-typst
 # Änderungen in beiden Dateien machen
 

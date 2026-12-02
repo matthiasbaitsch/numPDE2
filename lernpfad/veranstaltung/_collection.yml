@@ -1,0 +1,6 @@
+recipe: slides
+compartment: folien
+name: "${block-folder}"
+products:
+  - blocks: [veranstaltung/einfuehrung]
+  - blocks: [veranstaltung/ordner-einrichten]

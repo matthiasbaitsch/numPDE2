@@ -1,0 +1,22 @@
+project:
+  type: default
+  output-dir: ../../__output/lernpfad/folien
+  render:
+    - c/**/*.qmd
+  # Die Notebooks sind auf den Folien absolut verlinkt, Quarto findet sie deshalb nicht von selbst
+  resources:
+    - "c/**/*.zip"
+
+metadata-files:
+  - ../_common.yml
+
+subtitle: Numerik partieller Differentialgleichungen
+
+# Seiten der handschriftlichen Notizen als Folien ohne Rand: #notiz("notizen/x.pdf", 3)
+format:
+  tinh-slides-typst:
+    include-in-header:
+      text: |
+        #let notiz(file, page) = slide(config: config-page(margin: 0pt, header: none, footer: none))[
+          #align(center + horizon, image(file, page: page, height: 100%))
+        ]

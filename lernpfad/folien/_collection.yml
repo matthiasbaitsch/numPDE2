@@ -1,0 +1,8 @@
+recipe: slides-with-notebook
+name: "${title-slug}"
+link-format: pdf
+
+# Absolute URL, weil relative Links in einem heruntergeladenen PDF nicht funktionieren
+parameters:
+  links:
+    "Notebook zu den Folien": "${site}/lernpfad/folien/c/${folder-name}/${work-files}"
