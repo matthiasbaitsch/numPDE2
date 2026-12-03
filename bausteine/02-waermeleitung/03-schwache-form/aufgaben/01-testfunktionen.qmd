@@ -30,9 +30,10 @@ $$
 $$
 ist $\lambda \nabla\theta \cdot \nabla\delta\theta = w (x^2 + y^2) = w \rho^2$ und $\delta\theta = r^2 - \rho^2$. Damit ist
 $$
-\int_\Omega \lambda \nabla\theta \cdot \nabla\delta\theta \,\mathrm{d}A = \int_0^r w \rho^2 \cdot 2 \pi \rho \,\mathrm{d}\rho = \frac{\pi w r^4}{2},
-\qquad
-\int_\Omega w \, \delta\theta \,\mathrm{d}A = \int_0^r w (r^2 - \rho^2) \cdot 2 \pi \rho \,\mathrm{d}\rho = 2 \pi w \left(\frac{r^4}{2} - \frac{r^4}{4}\right) = \frac{\pi w r^4}{2}.
+\begin{aligned}
+\int_\Omega \lambda \nabla\theta \cdot \nabla\delta\theta \,\mathrm{d}A &= \int_0^r w \rho^2 \cdot 2 \pi \rho \,\mathrm{d}\rho = \frac{\pi w r^4}{2}, \\
+\int_\Omega w \, \delta\theta \,\mathrm{d}A &= \int_0^r w (r^2 - \rho^2) \cdot 2 \pi \rho \,\mathrm{d}\rho = 2 \pi w \left(\frac{r^4}{2} - \frac{r^4}{4}\right) = \frac{\pi w r^4}{2}.
+\end{aligned}
 $$
 :::
 
@@ -46,9 +47,8 @@ Links steht $0$, weil $\nabla\delta\theta = \mathbf{0}$, rechts $\int_\Omega w \
 Bei der Herleitung entsteht durch die partielle Integration
 $$
 \int_\Omega \lambda \nabla\theta \cdot \nabla\delta\theta \,\mathrm{d}A + \int_\Gamma q_n \, \delta\theta \,\mathrm{d}s = \int_\Omega w \, \delta\theta \,\mathrm{d}A
-\quad \text{mit} \quad q_n = -\lambda \nabla\theta \cdot \mathbf{n}.
 $$
-Der Randterm fällt nur weg, weil $\delta\theta$ auf dem Dirichlet-Rand null ist. Hier ist $\mathbf{n} = \frac{1}{r}(x, y)^\top$ und damit $q_n = \frac{w r}{2}$. Der Randterm ist also $\frac{w r}{2} \cdot 2 \pi r = \pi w r^2$, und mit ihm stimmen beide Seiten überein.
+mit $q_n = -\lambda \nabla\theta \cdot \mathbf{n}$. Der Randterm fällt nur weg, weil $\delta\theta$ auf dem Dirichlet-Rand null ist. Hier ist $\mathbf{n} = \frac{1}{r}(x, y)^\top$ und damit $q_n = \frac{w r}{2}$. Der Randterm ist also $\frac{w r}{2} \cdot 2 \pi r = \pi w r^2$, und mit ihm stimmen beide Seiten überein.
 
 Physikalisch ist $q_n$ die Wärmestromdichte über den Rand. Mit $\delta\theta = 1$ wird die schwache Form zur Energiebilanz der ganzen Scheibe: Was im Inneren hinzukommt, fließt über den Rand ab.
 :::

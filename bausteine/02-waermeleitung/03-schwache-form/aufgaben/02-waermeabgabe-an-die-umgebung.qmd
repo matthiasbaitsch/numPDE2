@@ -27,9 +27,10 @@ $$
 $$
 Der Randterm fällt wie bisher weg, weil $\delta\theta$ auf $\Gamma$ null ist. Also ist
 $$
-a(\theta, \delta\theta) = \int_\Omega \left(\lambda \nabla\theta \cdot \nabla\delta\theta + \frac{2h}{t} \, \theta \, \delta\theta\right) \mathrm{d}A,
-\qquad
-b(\delta\theta) = \int_\Omega \left(w + \frac{2h}{t} \, \theta_U\right) \delta\theta \,\mathrm{d}A.
+\begin{aligned}
+a(\theta, \delta\theta) &= \int_\Omega \left(\lambda \nabla\theta \cdot \nabla\delta\theta + \frac{2h}{t} \, \theta \, \delta\theta\right) \mathrm{d}A, \\
+b(\delta\theta) &= \int_\Omega \left(w + \frac{2h}{t} \, \theta_U\right) \delta\theta \,\mathrm{d}A.
+\end{aligned}
 $$
 :::
 
