@@ -62,7 +62,7 @@ Julia meldet keinen Fehler, aber die Temperaturen sind astronomisch groß und an
 
 ### Woran es liegt
 
-Berechnen Sie $\mathbf{K} \mathbf{1}$ mit dem Vektor $\mathbf{1} = (1, \ldots, 1)\mtran$, der an allen Knoten den Wert 1 hat, und die Summe der Einträge von $\mathbf{r}$. Was bedeuten die Ergebnisse für das Gleichungssystem? Was erhalten Sie, wenn Sie alle Gleichungen addieren? Was bedeutet das physikalisch, und welchen Zusammenhang sehen Sie zum Teil „Isolierter Rand“ der Aufgabe „Wärmeabgabe an die Umgebung“?
+Berechnen Sie $\mathbf{K} \, \mathbf{1}$ mit dem Vektor $\mathbf{1} = (1, \ldots, 1)\mtran$, der an allen Knoten den Wert 1 hat, und die Summe der Einträge von $\mathbf{r}$. Was bedeuten die Ergebnisse für das Gleichungssystem? Was erhalten Sie, wenn Sie alle Gleichungen addieren? Was bedeutet das physikalisch, und welchen Zusammenhang sehen Sie zum Teil „Isolierter Rand“ der Aufgabe „Wärmeabgabe an die Umgebung“?
 
 Tipp: Die Matrix $\mathbf{K}$ ist symmetrisch.
 
@@ -85,15 +85,15 @@ sum(r)
 rank(K), nnodes(m)
 ```
 
-**Matrix.** Bis auf Rundungsfehler ist $\mathbf{K} \mathbf{1} = \mathbf{0}$. Der Vektor $\mathbf{1}$ beschreibt eine überall gleiche Temperatur. Deren Gradient ist null, es fließt also keine Wärme, und jedes Element liefert $\mathbf{K}^e \mathbf{1} = \lambda A_e \mathbf{B}^e{}\mtran (\nabla N^e_1 + \nabla N^e_2 + \nabla N^e_3) = \mathbf{0}$. Die Matrix $\mathbf{K}$ ist damit singulär, ihr Rang ist um eins kleiner als die Anzahl der Knoten. Wäre $\hat{\boldsymbol{\theta}}$ eine Lösung, dann wäre auch $\hat{\boldsymbol{\theta}} + c \cdot \mathbf{1}$ für jede Zahl $c$ eine: Die Temperatur ist nur bis auf eine Konstante bestimmt.
+**Matrix.** Bis auf Rundungsfehler ist $\mathbf{K} \, \mathbf{1} = \mathbf{0}$. Der Vektor $\mathbf{1}$ beschreibt eine überall gleiche Temperatur. Deren Gradient ist null, es fließt also keine Wärme, und jedes Element liefert $\mathbf{K}^e \, \mathbf{1} = \lambda A_e \mathbf{B}^e{}\mtran (\nabla N^e_1 + \nabla N^e_2 + \nabla N^e_3) = \mathbf{0}$. Die Matrix $\mathbf{K}$ ist damit singulär, ihr Rang ist um eins kleiner als die Anzahl der Knoten. Wäre $\hat{\boldsymbol{\theta}}$ eine Lösung, dann wäre auch $\hat{\boldsymbol{\theta}} + c \cdot \mathbf{1}$ für jede Zahl $c$ eine: Die Temperatur ist nur bis auf eine Konstante bestimmt.
 
 **Summe der Gleichungen.** Addiert man alle Gleichungen von $\mathbf{K} \hat{\boldsymbol{\theta}} = \mathbf{r}$, erhält man links wegen der Symmetrie
 $$
-\mathbf{1}\mtran \mathbf{K} \hat{\boldsymbol{\theta}} = \left(\mathbf{K} \mathbf{1}\right)\mtran \hat{\boldsymbol{\theta}} = 0,
+\mathbf{1}\mtran \mathbf{K} \hat{\boldsymbol{\theta}} = \left(\mathbf{K} \, \mathbf{1}\right)\mtran \hat{\boldsymbol{\theta}} = 0,
 $$
 rechts aber $\mathbf{1}\mtran \mathbf{r} = w \cdot A = 1$. Das Gleichungssystem hat also überhaupt keine Lösung. Dass Julia trotzdem etwas ausrechnet, liegt an den Rundungsfehlern: Gerechnet wird mit einer Matrix, die nur fast singulär ist, und das Ergebnis ist ein riesiges Vielfaches von $\mathbf{1}$ mit kleinen Abweichungen.
 
-**Physikalisch.** Die Summe der Gleichungen ist die Energiebilanz der ganzen Platte: Die Wärmequelle liefert die Leistung $w \cdot A$, über den isolierten Rand kann aber nichts abfließen. Die Platte wird immer wärmer, einen stationären Zustand gibt es nicht. Das ist dieselbe Beobachtung wie im Teil „Isolierter Rand“: Dort ist ohne Wärmeabgabe $a(1, 1) = 0$, und $\mathbf{1}\mtran \mathbf{K} \mathbf{1}$ ist genau $a(1, 1)$ für die Temperatur $\theta_h = 1$. Beim Bohrpfahl ist das nie passiert, weil die Bettung den Pfahl hält, auch wenn er nirgends gelagert ist.
+**Physikalisch.** Die Summe der Gleichungen ist die Energiebilanz der ganzen Platte: Die Wärmequelle liefert die Leistung $w \cdot A$, über den isolierten Rand kann aber nichts abfließen. Die Platte wird immer wärmer, einen stationären Zustand gibt es nicht. Das ist dieselbe Beobachtung wie im Teil „Isolierter Rand“: Dort ist ohne Wärmeabgabe $a(1, 1) = 0$, und $\mathbf{1}\mtran \mathbf{K} \, \mathbf{1}$ ist genau $a(1, 1)$ für die Temperatur $\theta_h = 1$. Beim Bohrpfahl ist das nie passiert, weil die Bettung den Pfahl hält, auch wenn er nirgends gelagert ist.
 
 Abhilfe schafft eine vorgegebene Temperatur auf einem Teil des Randes (Dirichlet-Randbedingung) oder die Wärmeabgabe an die Umgebung.
 :::
