@@ -46,6 +46,14 @@ export class QmdDocument {
     this.nodes.forEach((node) => node.forEach(f));
   }
 
+  hasCode(): boolean {
+    let found = false;
+    this.forEach((node) => {
+      found ||= node.isExecutable();
+    });
+    return found;
+  }
+
   // Setup cells at top level, as they go into every document; merged line by line
   validate(): void {
     this.nodes.forEach((node) => {

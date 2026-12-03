@@ -19,9 +19,9 @@ export class NotebookAction extends DocumentAction {
     return `${replacePlaceholders(this.name, sheet)}.zip`;
   }
 
-  // Not for a product without `.qmd` files in `from`
+  // Not for a product without code in `from`, e.g. paper-only exercises; the file check first spares the parse
   override runs(kit: SourceKit): boolean {
-    return kit.files(join(this.from, "*.qmd")).length > 0;
+    return kit.files(join(this.from, "*.qmd")).length > 0 && kit.document(this.from).hasCode();
   }
 
   run(kit: SourceKit, sheet: ProductSheet, folder: ProductFolder): void {

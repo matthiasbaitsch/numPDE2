@@ -34,6 +34,7 @@ export class SettingsResolver {
     const recipe = Recipe.read(configuration.getString("recipe"), folder, configuration.getRecord("parameters"));
     const quarto = quartoConfig(folder);
     const project = (quarto.project ?? {}) as Yaml;
+    const book = (quarto.book ?? {}) as Yaml;
     const outputPath = (project["output-dir"] ?? ".") as string;
     const lang = configuration.getString("lang", (quarto.lang as string | undefined) ?? Conventions.lang(name) ?? "en");
     const course = this.courseSettings();
@@ -41,6 +42,7 @@ export class SettingsResolver {
     return {
       baseNamePattern: configuration.getString("base-name"),
       book: project.type === "book",
+      bookTitle: (book.title as string | undefined) ?? name,
       compartmentName,
       firstNumber: configuration.getNumber("first-number"),
       folderNamePattern: configuration.getString("folder-name"),

@@ -80,9 +80,9 @@ ${sections.join("\n\n")}
   private links(collection: Collection): CollectionLinks {
     const settings = collection.settings;
     if (settings.book) {
-      const label = settings.words["notes-label"];
-      const files = [{ label, file: join(settings.outputFolder, "index.html") }];
-      return { name: basename(collection.folder), site: settings.site, products: [{ title: label, files }] };
+      const title = settings.bookTitle;
+      const files = [{ label: title, file: join(settings.outputFolder, "index.html") }];
+      return { name: basename(collection.folder), site: settings.site, products: [{ title, files }] };
     }
     const linked = settings.recipe.procedure.filter((action): action is QuartoFileAction =>
       action instanceof QuartoFileAction && action.teacherLinkPagesLabel !== undefined

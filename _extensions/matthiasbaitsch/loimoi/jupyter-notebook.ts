@@ -1,11 +1,10 @@
 // Executable cells become code cells, everything else markdown
 
-import { stringify as stringifyYaml } from "jsr:@std/yaml@1";
 import { QmdNode } from "./qmd-node.ts";
 import { Yaml } from "./utilities.ts";
 
 interface Cell {
-  cell_type: "markdown" | "code" | "raw";
+  cell_type: "markdown" | "code";
   metadata: Record<string, unknown>;
   source: string[];
   outputs?: unknown[];
@@ -34,7 +33,11 @@ export function jupyterNotebook(header: Yaml, nodes: QmdNode[]): Record<string, 
     }
   };
 
-  if (Object.keys(header).length > 0) cells.push(cell("raw", `---\n${stringifyYaml(header)}---`.split("\n")));
+  // Jupyter has no header: title and subtitle become a heading, everything else is dropped
+  const head: string[] = [];
+  if (header.title !== undefined) head.push(`# ${header.title}`);
+  if (header.subtitle !== undefined) head.push("", `*${header.subtitle}*`);
+  if (head.length > 0) cells.push(cell("markdown", head));
   nodes.forEach(visit);
   flush();
   const metadata = { kernelspec: { name: language, language, display_name: language } };
