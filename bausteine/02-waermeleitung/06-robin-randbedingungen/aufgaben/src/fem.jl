@@ -1,4 +1,3 @@
-using SparseArrays
 using LinearAlgebra
 
 function assemble_kr(m)

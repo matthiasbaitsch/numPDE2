@@ -6,8 +6,7 @@ using MMJMesh
 using MMJMesh.Meshes
 using MMJMesh.Plots
 using LinearAlgebra
-using SparseArrays
-using CairoMakie: spy, update_theme!
+using CairoMakie: update_theme!
 include("src/fem.jl")
 include("src/heat.jl")
 update_theme!(colormap=:acton)

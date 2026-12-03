@@ -6,7 +6,6 @@ using MMJMesh
 using MMJMesh.Meshes
 using MMJMesh.Plots
 using LinearAlgebra
-using SparseArrays
 include("src/fem.jl")
 include("src/heat.jl")
 import CairoMakie

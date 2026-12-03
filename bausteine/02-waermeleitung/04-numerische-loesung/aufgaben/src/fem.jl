@@ -1,6 +1,3 @@
-using SparseArrays
-using LinearAlgebra
-
 function assemble_kr(m)
     N = nnodes(m)
     K = zeros(N, N)
