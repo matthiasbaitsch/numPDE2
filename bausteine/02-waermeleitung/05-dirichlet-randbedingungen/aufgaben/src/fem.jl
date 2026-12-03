@@ -1,12 +1,33 @@
 using SparseArrays
 using LinearAlgebra
 
-function dofs(nodes, Nf)
-    dofs = []
-    for i = nodes, j = 1:Nf
-        append!(dofs, (i - 1) * Nf + j)
+function assemble_kr(m)
+    N = nnodes(m)
+    K = zeros(N, N)
+    r = zeros(N)
+
+    for e = entities(m)
+        I = nodeindices(e)
+        if hasdata(e, :kefunc)
+            kef = data(e, :kefunc)
+            K[I, I] += kef(e)
+        end
+        if hasdata(e, :refunc)
+            ref = data(e, :refunc)
+            r[I] += ref(e)
+        end
     end
-    return dofs
+
+    return K, r
+end
+
+function apply_dirichlet_bcs!(K, r, dofs, v=0)
+    println(dofs)
+    K[dofs, :] .= 0
+    r[dofs] .= v
+    K[diagind(K)[dofs]] .= 1
+
+    return nothing
 end
 
 function grad_n(e)
@@ -21,50 +42,4 @@ function grad_n(e)
         -w[2] w[1]
         -u[2] u[1]
     ]
-end
-
-function nf(m)
-    e1 = element(m, 1)
-    ke = data(e1, :kefunc)(e1)
-    return Int(size(ke, 1) / nnodes(e1))
-end
-
-function assemble_kr(m)
-    Nf = nf(m)
-    N = Nf * nnodes(m)
-    K = zeros(N, N)
-    r = zeros(N)
-
-    for e = entities(m)
-        I = dofs(nodeindices(e), Nf)
-        hasdata(e, :kefunc) && (K[I, I] += data(e, :kefunc)(e))
-        hasdata(e, :refunc) && (r[I] += data(e, :refunc)(e))
-    end
-
-    return sparse(K), r
-    # return K, r
-end
-
-function assemble_kmr(m)
-    N = nnodes(m)
-    K = zeros(N, N)
-    M = zeros(N, N)
-    r = zeros(N)
-
-    for e = entities(m)
-        I = dofs(nodeindices(e), Nf)
-        hasdata(e, :kefunc) && (K[I, I] += data(e, :kefunc)(e))
-        hasdata(e, :me_func) && (M[I, I] += data(e, :me_func)(e))
-        hasdata(e, :refunc) && (r[I] += data(e, :refunc)(e))
-    end
-
-    return sparse(K), sparse(M), r
-end
-
-function apply_dirichlet_bcs!(K, r, dofs, v=0)
-    println(dofs)
-    K[dofs, :] .= 0
-    r[dofs] .= v
-    K[diagind(K)[dofs]] .= 1
-    nothing
 end
