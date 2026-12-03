@@ -57,17 +57,7 @@ $$
 Um Schreibarbeit zu sparen, können Sie den hochgestellten Index $e$ weglassen.
 
 ::: {.lm-solution}
-Die B-Matrix hat zwei Zeilen und drei Spalten:
-$$
-\mathbf{B} = \mmat{N_{1,1} & N_{2,1} & N_{3,1} \\[1ex] N_{1,2} & N_{2,2} & N_{3,2}},
-\qquad
-\mathbf{B}\mtran = \mmat{N_{1,1} & N_{1,2} \\[1ex] N_{2,1} & N_{2,2} \\[1ex] N_{3,1} & N_{3,2}}.
-$$
-Der Eintrag in Zeile $i$ und Spalte $j$ von $\mathbf{B}\mtran \mathbf{B}$ ist Zeile $i$ von $\mathbf{B}\mtran$ mal Spalte $j$ von $\mathbf{B}$:
-$$
-\left(\mathbf{B}\mtran \mathbf{B}\right)_{ij} = N_{i,1} N_{j,1} + N_{i,2} N_{j,2} = \nabla N_i \cdot \nabla N_j.
-$$
-Das ist bis auf den Faktor $\lambda \cdot A_e$ genau der Eintrag der Elementmatrix.
+![](bilder/element-waermeleitfaehigkeitsmatrix-loesung-1.png){width="60%" fig-align="center"}
 :::
 
 ### Gradienten der Elementfunktionen
@@ -141,13 +131,7 @@ println("heat_re ok: ", isapprox(refunc(e), re_ref, atol=1e-6))
 ```
 
 ::: {.lm-solution}
-Der Graph von $N^e_i$ über dem Dreieck ist eine Pyramide mit der Grundfläche $A_e$ und der Höhe 1. Ihr Volumen ist das Integral:
-$$
-r^e_i = w \int_{\Omega_e} N^e_i \,\mathrm{d}A = w \cdot \frac{1}{3} \cdot A_e \cdot 1,
-\qquad
-\mathbf{r}^e = \frac{w A_e}{3} \mmat{1 \\ 1 \\ 1}.
-$$
-Jeder Knoten erhält also ein Drittel der Wärme, die im Element entsteht.
+![](bilder/element-waermeleitfaehigkeitsmatrix-loesung-2.png){width="60%" fig-align="center"}
 
 Code von `heat_re` in `src/heat.jl` im Anhang.
 :::

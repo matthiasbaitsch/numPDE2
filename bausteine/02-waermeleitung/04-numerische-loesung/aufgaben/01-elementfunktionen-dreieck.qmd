@@ -48,47 +48,18 @@ Bearbeiten Sie folgende Punkte:
     Tipp für die Funktion $N^e_1$: Stellen Sie die Normalenform der Geraden durch $\mathbf{x}^e_2$ und $\mathbf{x}^e_3$ auf. Skalieren Sie die Gleichung so, dass Sie den Wert 1 erhalten, wenn Sie $\mathbf{x}^e_1$ in die Gleichung einsetzen.
 
 ::: {.lm-solution}
-**Kreuzprodukt.** Ergänzt man die Vektoren um eine dritte Komponente null, ist
-$$
-\mmat{u_1 \\ u_2 \\ 0} \times \mmat{v_1 \\ v_2 \\ 0} = \mmat{0 \\ 0 \\ u_1 v_2 - u_2 v_1}.
-$$
-Das Kreuzprodukt im $\R^2$ ist also die dritte Komponente des Kreuzprodukts im $\R^3$, die beiden anderen sind immer null. Deshalb gelten dieselben Rechenregeln, zum Beispiel $\mathbf{u} \times \mathbf{v} = -\mathbf{v} \times \mathbf{u}$, $\mathbf{u} \times \mathbf{u} = 0$ und die Distributivgesetze. Der Betrag $|\mathbf{u} \times \mathbf{v}|$ ist der Flächeninhalt des von $\mathbf{u}$ und $\mathbf{v}$ aufgespannten Parallelogramms, das Vorzeichen gibt die Orientierung an: Es ist positiv, wenn $\mathbf{v}$ gegen den Uhrzeigersinn von $\mathbf{u}$ aus liegt.
+![](bilder/elementfunktionen-dreieck-loesung-1.png){width="60%" fig-align="center"}
 
-**Flächeninhalt.** Das Dreieck ist die Hälfte des von $\mathbf{u}$ und $\mathbf{v}$ aufgespannten Parallelogramms. Weil die Knoten gegen den Uhrzeigersinn nummeriert sind, ist $\mathbf{u} \times \mathbf{v}$ positiv und damit
-$$
-A_e = \frac{1}{2} \mathbf{u} \times \mathbf{v}.
-$$
-Die drei Vektoren bilden einen geschlossenen Weg, also ist $\mathbf{u} + \mathbf{v} + \mathbf{w} = \mathbf{0}$. Mit $\mathbf{w} = -\mathbf{u} - \mathbf{v}$ folgt
-$$
-\mathbf{v} \times \mathbf{w} = -\mathbf{v} \times \mathbf{u} - \mathbf{v} \times \mathbf{v} = \mathbf{u} \times \mathbf{v},
-\qquad
-\mathbf{w} \times \mathbf{u} = -\mathbf{u} \times \mathbf{u} - \mathbf{v} \times \mathbf{u} = \mathbf{u} \times \mathbf{v}.
-$$
+![](bilder/elementfunktionen-dreieck-loesung-2.png){width="60%" fig-align="center"}
 
-**Elementfunktionen.** Der Vektor $(-v_2, v_1)\mtran$ steht senkrecht auf $\mathbf{v}$ und zeigt in das Dreieck hinein. Die Gerade durch $\mathbf{x}^e_2$ und $\mathbf{x}^e_3$ hat deshalb die Normalenform
-$$
-\mmat{-v_2 \\ v_1} \cdot (\mathbf{x} - \mathbf{x}^e_2) = 0.
-$$
-Setzt man $\mathbf{x}^e_1$ ein, erhält man mit $\mathbf{x}^e_1 - \mathbf{x}^e_2 = -\mathbf{u}$
-$$
-\mmat{-v_2 \\ v_1} \cdot (-\mathbf{u}) = u_1 v_2 - u_2 v_1 = \mathbf{u} \times \mathbf{v} = 2 A_e.
-$$
-Teilt man durch $2 A_e$, erhält man die Elementfunktion $N^e_1$, die in $\mathbf{x}^e_1$ den Wert 1 hat und auf der gegenüberliegenden Seite null ist. Für $N^e_2$ und $N^e_3$ geht man genauso vor und verwendet $\mathbf{v} \times \mathbf{w} = \mathbf{w} \times \mathbf{u} = 2 A_e$:
-$$
-N^e_1(\mathbf{x}) = \frac{1}{2 A_e} \mmat{-v_2 \\ v_1} \cdot (\mathbf{x} - \mathbf{x}^e_2),
-\quad
-N^e_2(\mathbf{x}) = \frac{1}{2 A_e} \mmat{-w_2 \\ w_1} \cdot (\mathbf{x} - \mathbf{x}^e_3),
-\quad
-N^e_3(\mathbf{x}) = \frac{1}{2 A_e} \mmat{-u_2 \\ u_1} \cdot (\mathbf{x} - \mathbf{x}^e_1).
-$$
-Die Gradienten sind konstant:
-$$
-\nabla N^e_1 = \frac{1}{2 A_e} \mmat{-v_2 \\ v_1},
-\quad
-\nabla N^e_2 = \frac{1}{2 A_e} \mmat{-w_2 \\ w_1},
-\quad
-\nabla N^e_3 = \frac{1}{2 A_e} \mmat{-u_2 \\ u_1}.
-$$
-Wegen $\mathbf{u} + \mathbf{v} + \mathbf{w} = \mathbf{0}$ ist $\nabla N^e_1 + \nabla N^e_2 + \nabla N^e_3 = \mathbf{0}$, was zu $N^e_1 + N^e_2 + N^e_3 = 1$ passt.
+![](bilder/elementfunktionen-dreieck-loesung-3.png){width="60%" fig-align="center"}
+
+![](bilder/elementfunktionen-dreieck-loesung-4.png){width="60%" fig-align="center"}
+
+**Errata**
+
+- In den Skizzen heißt der Vektor von $\mathbf{x}^e_3$ nach $\mathbf{x}^e_1$ nicht $\mathbf{u}$, sondern $\mathbf{w}$.
+- In der letzten Zeile zum Flächeninhalt fehlt der Faktor $\frac{1}{2}$. Richtig ist $A_e = \frac{1}{2} \mathbf{u} \times \mathbf{v} = \frac{1}{2} \mathbf{v} \times \mathbf{w} = \frac{1}{2} \mathbf{w} \times \mathbf{u}$.
+
 :::
 :::
