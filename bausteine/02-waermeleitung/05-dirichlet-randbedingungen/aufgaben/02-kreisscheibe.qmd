@@ -20,13 +20,13 @@ Es soll die Temperaturverteilung einer Kreisscheibe mit homogenem Material und e
 
 ### Netz
 
-Erzeugen Sie mit Gmsh ein FE-Netz für ein kreisförmiges Gebiet mit dem Radius $r = 2.2$m. Die Elementgröße soll $h = 0.2$m betragen. Es trägt zur Übersichtlichkeit bei, wenn Sie die Gmsh-Dateien in einen Unterordner `gmsh` legen.
+Erzeugen Sie mit Gmsh ein FE-Netz für ein kreisförmiges Gebiet mit dem Radius $r = 2.2$m. Die Elementgröße soll $h = 0.2$m betragen. Den Gmsh-Code können Sie direkt an `Mesh` übergeben.
 
 Zur Kontrolle: Sie sollten rund 500 Knoten und 1000 Elemente erhalten.
 
 ::: {.lm-solution}
 ```{julia}
-write("heat-plate.geo", raw"""
+m = Mesh("""
 SetFactory("OpenCASCADE");
 
 // Point and circular domain
@@ -37,14 +37,9 @@ Point{1} In Surface{1};
 // Mesh size
 MeshSize{:} = 0.2;
 
-// Create and save mesh
+// Create mesh
 Mesh 2;
-Save "heat-plate.msh";
-""");
-```
-
-```{julia}
-m = Mesh("heat-plate.geo")
+""")
 mplot(m, edgesvisible=true) |> mconf()
 ```
 :::

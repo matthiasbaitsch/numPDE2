@@ -49,7 +49,7 @@ Tipps:
 Netz und Punkte
 
 ```{julia}
-write("corner.geo", raw"""
+m = Mesh("""
 SetFactory("OpenCASCADE");
 
 d1 = 0.115;
@@ -107,13 +107,7 @@ Coherence;
 MeshSize{:} = 0.025;
 
 Mesh 2;
-
-Save "corner.msh";
-""");
-```
-
-```{julia}
-m = Mesh("corner.geo")
+""")
 
 c1 = nodeindex(m, on(Point(0.000, 1.565)))
 c2 = nodeindex(m, on(Point(0.115, 1.450)))

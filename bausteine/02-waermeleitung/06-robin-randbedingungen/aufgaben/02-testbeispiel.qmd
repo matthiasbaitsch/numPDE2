@@ -36,9 +36,7 @@ ha = 1 / 0.04
 Netz
 
 ```{julia}
-write(
-    "wall.geo",
-    raw"""
+m = Mesh("""
 SetFactory("OpenCASCADE");
 
 Rectangle(1) = {0, 0, 0, 0.015, 0.1, 0};
@@ -54,14 +52,7 @@ Physical Surface("s3") = {3};
 
 MeshSize{:} = 0.015/2;
 Mesh 2;
-
-Save "wall.msh";
-"""
-);
-```
-
-```{julia}
-m = Mesh("wall.geo")
+""")
 mplot(m, edgesvisible=true) |> mconf()
 ```
 

@@ -26,7 +26,7 @@ Für die Generierung des Netzes schauen Sie sich bitte [dieses Beispiel](https:/
 Netz
 
 ```{julia}
-write("multi-lambda.geo", raw"""
+m = Mesh("""
 SetFactory("OpenCASCADE");
 
 Rectangle(1) = {0, 0, 0, 1, 1, 0};
@@ -39,12 +39,7 @@ Physical Curve("ΓD") = {2, 4, 6, 8, 9, 10};
 
 MeshSize{:} = 0.025;
 Mesh 2;
-Save "multi-lambda.msh";
-""");
-```
-
-```{julia}
-m = Mesh("multi-lambda.geo")
+""")
 mplot(m, edgesvisible=true) |> mconf()
 ```
 
