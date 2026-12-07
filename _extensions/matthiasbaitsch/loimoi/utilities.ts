@@ -28,9 +28,10 @@ export function ancestors(folder: string): string[] {
 // Paths not meant for students: names starting with `_` or `.`, the folders `…_files` and `…_cache` of Quarto and knitr
 export const notForStudents = /\/([_.][^/]*|[^/]*_files|[^/]*_cache)$/;
 
-// The files below `folder` meant for students
+// The files below `folder` meant for students; a symlink is followed, its files keep the link's path
 export function studentFiles(folder: string): string[] {
-  return [...walkSync(folder, { includeDirs: false, skip: [notForStudents] })].map((entry) => entry.path);
+  const options = { includeDirs: false, skip: [notForStudents], followSymlinks: true, canonicalize: false };
+  return [...walkSync(folder, options)].map((entry) => entry.path);
 }
 
 // `${key}` replaced by its value; unknown keys stay unchanged
