@@ -1,5 +1,5 @@
 procedure:
   - action: quarto-file # the slides as a chapter of the book
     name: "${base-name}"
-    title: "${product-title}"
+    title: "${title}"
     process: [demote-headings, remove-pauses]

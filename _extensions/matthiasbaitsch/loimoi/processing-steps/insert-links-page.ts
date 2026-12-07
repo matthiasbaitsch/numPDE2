@@ -3,7 +3,7 @@ import { QmdText } from "../qmd-node.ts";
 import { ProcessingStep } from "./processing-step.ts";
 
 // The links right after the header, one paragraph each; in slides a page of its own, as text before the first
-// heading. A link whose file still has a placeholder is left out, e.g. no such file for this product
+// heading. A link whose file still has a placeholder is left out, e.g. no such file for this item
 export class InsertLinksPage implements ProcessingStep {
   readonly links: Record<string, string>; // label → file
 

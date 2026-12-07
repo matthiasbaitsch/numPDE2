@@ -1,6 +1,7 @@
 recipe: slides
-compartment: folien
-name: "${block-folder}"
-products:
-  - blocks: [veranstaltung/einfuehrung]
-  - blocks: [veranstaltung/ordner-einrichten]
+subfolder: folien
+each-item:
+  name: "${block-folder}"
+items:
+  - veranstaltung/einfuehrung
+  - veranstaltung/ordner-einrichten

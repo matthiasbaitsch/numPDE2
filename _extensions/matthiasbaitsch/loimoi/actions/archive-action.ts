@@ -1,9 +1,9 @@
 import { existsSync, walkSync } from "jsr:@std/fs@1";
 import { basename, join, relative } from "jsr:@std/path@1";
-import { ProductFolder } from "../product-folder.ts";
+import { ItemFolder } from "../item-folder.ts";
 import { SourceKit } from "../source-kit.ts";
 import { replacePlaceholders, studentFiles, Yaml } from "../utilities.ts";
-import { ProductSheet } from "../product-sheet-maker.ts";
+import { ItemSheet } from "../item-sheet-maker.ts";
 import { Action } from "./action.ts";
 
 // An entry of `add`: a path, or a path with a new name
@@ -19,12 +19,12 @@ export class ArchiveAction extends Action {
     this.collectionFolder = collectionFolder;
   }
 
-  file(sheet: ProductSheet): string {
+  file(sheet: ItemSheet): string {
     return `${replacePlaceholders(this.name, sheet)}.zip`;
   }
 
   // Zips the folder `name`, which other actions may have filled, with the files of `add`
-  run(kit: SourceKit, sheet: ProductSheet, folder: ProductFolder): void {
+  run(kit: SourceKit, sheet: ItemSheet, folder: ItemFolder): void {
     const name = replacePlaceholders(this.name, sheet);
     for (const entry of this.add) {
       const [source, newName] = typeof entry === "string" ? [entry, undefined] : Object.entries(entry)[0];
@@ -36,16 +36,16 @@ export class ArchiveAction extends Action {
   }
 
   // A leading `./` means relative to the collection folder, `/` relative to the source material folder, otherwise
-  // relative to the compartments of the product
+  // relative to the subfolders of the item
   private sources(kit: SourceKit, source: string): string[] {
     if (source.startsWith("./")) return [join(this.collectionFolder, source)];
-    if (source.startsWith("/")) return [join(kit.compartments[0].rootFolder, source)];
-    return kit.compartments.map((compartment) => compartment.absolutePath(source)).filter((path) => existsSync(path));
+    if (source.startsWith("/")) return [join(kit.subfolders[0].rootFolder, source)];
+    return kit.subfolders.map((subfolder) => subfolder.absolutePath(source)).filter((path) => existsSync(path));
   }
 }
 
 // A folder with the files `files` lists; a file as it is, even if its name starts with `_`
-function copy(source: string, folder: ProductFolder, path: string, files: (folder: string) => string[]): void {
+function copy(source: string, folder: ItemFolder, path: string, files: (folder: string) => string[]): void {
   if (Deno.statSync(source).isDirectory) {
     for (const file of files(source)) folder.copy(file, join(path, relative(source, file)));
   } else {

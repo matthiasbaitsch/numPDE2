@@ -1,5 +1,6 @@
 recipe: slides-with-notebook
-name: "${title-slug}"
+each-item:
+  name: "${title-slug}"
 link-format: pdf
 
 # Absolute URL, weil relative Links in einem heruntergeladenen PDF nicht funktionieren

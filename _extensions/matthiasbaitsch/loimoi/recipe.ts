@@ -2,7 +2,7 @@ import { Action } from "./actions/action.ts";
 import { ArchiveAction } from "./actions/archive-action.ts";
 import { NotebookAction } from "./actions/notebook-action.ts";
 import { QuartoFileAction } from "./actions/quarto-file-action.ts";
-import { ProductFolder } from "./product-folder.ts";
+import { ItemFolder } from "./item-folder.ts";
 import type { Job } from "./job-planner.ts";
 import { join } from "jsr:@std/path@1";
 import { configFile, readYaml, Yaml } from "./utilities.ts";
@@ -30,10 +30,10 @@ export class Recipe {
     );
   }
 
-  // In the folder of the product on the shelf, only the actions that run for its kit; the values from `provides` are
+  // In the folder of the item on the shelf, only the actions that run for its kit; the values from `provides` are
   // known before the first action runs
   run(job: Job, shelfFolder: string): void {
-    const folder = new ProductFolder(join(shelfFolder, job.sheet["folder-name"]));
+    const folder = new ItemFolder(join(shelfFolder, job.sheet["folder-name"]));
     Deno.mkdirSync(folder.folder);
     const actions = this.procedure.filter((action) => action.runs(job.kit));
     const values = { ...job.sheet };
@@ -57,7 +57,7 @@ function readDefinition(name: string, folder: string): Definition {
 }
 
 // A value that is exactly `${parameter}` replaced by the parameter's value, also in lists and maps; other placeholders
-// stay for the product sheet
+// stay for the item sheet
 function fillParameters(value: unknown, parameters: Yaml): unknown {
   if (typeof value === "string") {
     const key = value.match(/^\$\{([\w-]+)\}$/)?.[1];

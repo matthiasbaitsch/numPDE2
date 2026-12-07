@@ -9,32 +9,40 @@ export interface CourseSettings {
 
 export interface CollectionSettings {
   baseNamePattern: string;
-  book: boolean; // the Quarto project is a book, each product a chapter
+  book: boolean; // the Quarto project is a book, each item a chapter
   bookTitle: string; // `book: title`, otherwise the name of the collection folder
-  compartmentName: string;
   firstNumber: number;
   folderNamePattern: string;
+  fullTitlePattern?: string; // without it, the part title and the title
+  items?: ItemSettings[];
   linkFormat: string;
   namePattern: string;
   outputFolder: string;
-  products?: ProductSettings[];
   recipe: Recipe;
   shelfFolder: string;
   site: string;
   sourceMaterialFolder: string;
+  subfolderName: string;
   words: Record<string, string>;
 }
 
-export class ProductSettings {
+// An item; the patterns override those of `each-item`
+export class ItemSettings {
+  readonly baseName?: string;
   readonly blocks: string[];
-  readonly groupTitle?: string;
+  readonly folderName?: string;
+  readonly fullTitle?: string;
   readonly name?: string;
-  readonly productTitle?: string;
+  readonly partTitle?: string;
+  readonly title?: string;
 
   constructor(configuration: Configuration) {
+    this.baseName = configuration.getOptionalString("base-name");
     this.blocks = configuration.getStrings("blocks");
-    this.groupTitle = configuration.getOptionalString("group-title");
+    this.folderName = configuration.getOptionalString("folder-name");
+    this.fullTitle = configuration.getOptionalString("full-title");
     this.name = configuration.getOptionalString("name");
-    this.productTitle = configuration.getOptionalString("product-title");
+    this.partTitle = configuration.getOptionalString("part-title");
+    this.title = configuration.getOptionalString("title");
   }
 }

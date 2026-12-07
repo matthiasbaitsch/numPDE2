@@ -4,12 +4,12 @@ const yaml = readYaml(new URL("./config/conventions.yml", import.meta.url).pathn
 
 // What loi-moi infers from folder names; from the built-in `conventions.yml`
 export class Conventions {
-  private static readonly compartments = yaml.compartments as Record<string, string>;
+  private static readonly subfolders = yaml.subfolders as Record<string, string>;
   private static readonly languages = yaml["collection-languages"] as Record<string, string>;
   private static readonly names = yaml.names as Record<string, string[]>;
 
-  static compartmentName(collectionName: string): string | undefined {
-    return Conventions.compartments[collectionName];
+  static subfolderName(collectionName: string): string | undefined {
+    return Conventions.subfolders[collectionName];
   }
 
   static lang(collectionName: string): string | undefined {

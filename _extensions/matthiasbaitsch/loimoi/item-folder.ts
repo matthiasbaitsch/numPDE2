@@ -2,9 +2,9 @@ import { ensureDirSync, existsSync, walkSync } from "jsr:@std/fs@1";
 import { dirname, join, relative } from "jsr:@std/path@1";
 import { unzipSync, zipSync } from "npm:fflate@0.8";
 
-// The folder of a product in `c/`; writing a file whose name is taken by a different file is an error, as several
+// The folder of an item in `c/`; writing a file whose name is taken by a different file is an error, as several
 // building blocks may bring a file of the same name
-export class ProductFolder {
+export class ItemFolder {
   readonly folder: string;
 
   constructor(folder: string) {
@@ -15,8 +15,8 @@ export class ProductFolder {
     return join(this.folder, path);
   }
 
-  sub(path: string): ProductFolder {
-    return new ProductFolder(this.path(path));
+  sub(path: string): ItemFolder {
+    return new ItemFolder(this.path(path));
   }
 
   copy(source: string, path: string): void {

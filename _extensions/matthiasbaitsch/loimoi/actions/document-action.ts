@@ -1,7 +1,7 @@
 import { MergeSetupCells } from "../processing-steps/merge-setup-cells.ts";
 import { Pipeline } from "../processing-steps/pipeline.ts";
 import { ReplacePlaceholders } from "../processing-steps/replace-placeholders.ts";
-import { ProductSheet } from "../product-sheet-maker.ts";
+import { ItemSheet } from "../item-sheet-maker.ts";
 import { QmdDocument } from "../qmd-document.ts";
 import { QmdText } from "../qmd-node.ts";
 import { SourceKit } from "../source-kit.ts";
@@ -25,7 +25,7 @@ export abstract class DocumentAction extends Action {
 
   // `source` with the placeholders filled in, the setup cells merged, the steps of `process` run, title, subtitle and
   // heading set
-  protected document(source: QmdDocument, kit: SourceKit, sheet: ProductSheet, links = {}): QmdDocument {
+  protected document(source: QmdDocument, kit: SourceKit, sheet: ItemSheet, links = {}): QmdDocument {
     const pipeline = new Pipeline({ srcFiles: kit.files("src/*", { absolute: true }), appendix: sheet.appendix, links });
     pipeline.addStep(new ReplacePlaceholders(sheet));
     pipeline.addStep(new MergeSetupCells());

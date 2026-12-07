@@ -11,8 +11,8 @@ collection-languages:
   notes: en
   skript: de
 
-# Collection folder → compartment
-compartments:
+# Collection folder → subfolder
+subfolders:
   exercises: exercises
   aufgaben: aufgaben
   slides: slides

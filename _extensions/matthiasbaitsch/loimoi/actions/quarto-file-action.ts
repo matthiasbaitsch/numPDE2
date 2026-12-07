@@ -1,10 +1,10 @@
 import { ensureDirSync, existsSync, walkSync } from "jsr:@std/fs@1";
 import { dirname, relative } from "jsr:@std/path@1";
-import { ProductFolder } from "../product-folder.ts";
+import { ItemFolder } from "../item-folder.ts";
 import { SourceKit } from "../source-kit.ts";
 import { QmdDocument } from "../qmd-document.ts";
 import { notForStudents, replacePlaceholders, studentFiles, Yaml } from "../utilities.ts";
-import { ProductSheet } from "../product-sheet-maker.ts";
+import { ItemSheet } from "../item-sheet-maker.ts";
 import { DocumentAction } from "./document-action.ts";
 
 export class QuartoFileAction extends DocumentAction {
@@ -17,11 +17,11 @@ export class QuartoFileAction extends DocumentAction {
     this.teacherLinkPagesLabel = settings["teacher-link-pages-label"] as string | undefined;
   }
 
-  file(sheet: ProductSheet): string {
+  file(sheet: ItemSheet): string {
     return `${replacePlaceholders(this.name, sheet)}.qmd`;
   }
 
-  run(kit: SourceKit, sheet: ProductSheet, folder: ProductFolder): void {
+  run(kit: SourceKit, sheet: ItemSheet, folder: ItemFolder): void {
     const links = Object.entries(this.links).map(([label, file]) => [
       replacePlaceholders(label, sheet),
       replacePlaceholders(file, sheet),
@@ -37,10 +37,10 @@ export class QuartoFileAction extends DocumentAction {
   }
 }
 
-// The folders of the compartments next to the written file. Folders with a special meaning, neither of them into
+// The folders in the subfolders next to the written file. Folders with a special meaning, neither of them into
 // work files: `src/` holds the code of the solution, copied; `zip/<name>/` is an extra download, becomes
 // `<name>.zip`, with its empty folders. All other folders copied.
-function copyFolders(kit: SourceKit, folder: ProductFolder, workFiles: boolean): void {
+function copyFolders(kit: SourceKit, folder: ItemFolder, workFiles: boolean): void {
   const zips: Record<string, Record<string, Uint8Array>> = {};
   for (const [path, source] of folderFiles(kit)) {
     const [top, name] = path.split("/");
@@ -64,10 +64,10 @@ function copyFolders(kit: SourceKit, folder: ProductFolder, workFiles: boolean):
 }
 
 // Images referenced with a relative path, e.g. `![](images/sequence.svg)`, copied next to the written file
-function copyImages(doc: QmdDocument, kit: SourceKit, folder: ProductFolder): void {
+function copyImages(doc: QmdDocument, kit: SourceKit, folder: ItemFolder): void {
   for (const [, image] of doc.text().matchAll(/!\[[^\]]*\]\(([^)\s]+)/g)) {
     if (!image.includes("://") && !image.startsWith("/")) {
-      const source = kit.compartments.map((compartment) => compartment.absolutePath(image)).find((path) =>
+      const source = kit.subfolders.map((subfolder) => subfolder.absolutePath(image)).find((path) =>
         existsSync(path)
       );
       if (source === undefined) throw new Error(`Image not found: ${image}`);
@@ -76,22 +76,22 @@ function copyImages(doc: QmdDocument, kit: SourceKit, folder: ProductFolder): vo
   }
 }
 
-// The files in the folders of every compartment as pairs (e.g. `data/fibonacci.csv`, absolute path), copied next to
-// the written file so code like `read.csv("data/…")` runs there; not the files directly in the compartment.
-// Pairs, not a record: two compartments may have a file with the same path
+// The files in the folders inside every subfolder as pairs (e.g. `data/fibonacci.csv`, absolute path), copied next to
+// the written file so code like `read.csv("data/…")` runs there; not the files directly in the subfolder.
+// Pairs, not a record: two subfolders may have a file with the same path
 function folderFiles(kit: SourceKit): [string, string][] {
-  return kit.compartments.flatMap((compartment) => {
-    const root = compartment.absolutePath();
+  return kit.subfolders.flatMap((subfolder) => {
+    const root = subfolder.absolutePath();
     const paths = studentFiles(root).map((source): [string, string] => [relative(root, source), source]);
     return paths.filter(([path]) => dirname(path) !== ".");
   });
 }
 
-// The folders in `zip/` of the compartments with nothing for students in them (e.g. only a `.gitkeep`), relative to
+// The folders in `zip/` of the subfolders with nothing for students in them (e.g. only a `.gitkeep`), relative to
 // `zip/` and ending with `/`, so they stay in the zip as empty folders
 function emptyZipFolders(kit: SourceKit): string[] {
-  return kit.compartments.flatMap((compartment) => {
-    const root = compartment.absolutePath("zip");
+  return kit.subfolders.flatMap((subfolder) => {
+    const root = subfolder.absolutePath("zip");
     if (!existsSync(root)) return [];
     const folders = [...walkSync(root, { includeFiles: false, skip: [notForStudents] })].map((entry) => entry.path);
     const empty = folders.filter((path) => [...walkSync(path, { skip: [notForStudents] })].length === 1);

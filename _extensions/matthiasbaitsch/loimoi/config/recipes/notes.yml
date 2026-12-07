@@ -1,4 +1,4 @@
 procedure:
   - action: quarto-file # a chapter of the book
     name: "${base-name}"
-    heading: "# ${product-title} {#sec-${block-folder}}"
+    heading: "# ${title} {#sec-${block-folder}}"

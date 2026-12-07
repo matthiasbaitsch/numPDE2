@@ -7,7 +7,7 @@ import { Job, JobPlanner } from "./job-planner.ts";
 // An entry of Quarto's `book: chapters:`
 type Chapter = string | { part: string; chapters: string[] };
 
-// A collection whose Quarto project is a book, each product a chapter
+// A collection whose Quarto project is a book, each item a chapter
 export class Book extends Collection {
   // The chapters, too, on the shelf, for the collection's `_quarto.yml` to read with `metadata-files`
   override make(): void {
@@ -16,7 +16,7 @@ export class Book extends Collection {
     Deno.writeTextFileSync(file, stringify({ book: { chapters: this.chapters() } }));
   }
 
-  // `index.qmd`, the Quarto files of the products with one part per group title, the other `.qmd` files of the
+  // `index.qmd`, the Quarto files of the items with one part per part title, the other `.qmd` files of the
   // collection folder in name order; paths relative to the collection folder
   chapters(): Chapter[] {
     const files = [...Deno.readDirSync(this.folder)]
@@ -26,21 +26,21 @@ export class Book extends Collection {
     const chapters: Chapter[] = files.filter((file) => file === "index.qmd");
     for (const job of new JobPlanner(this).jobs()) {
       const paths = this.paths(job);
-      const groupTitle = job.sheet["group-title"];
+      const partTitle = job.sheet["part-title"];
       const last = chapters.at(-1);
-      if (groupTitle === undefined) {
+      if (partTitle === undefined) {
         chapters.push(...paths);
-      } else if (typeof last === "object" && last.part === groupTitle) {
+      } else if (typeof last === "object" && last.part === partTitle) {
         last.chapters.push(...paths);
       } else {
-        chapters.push({ part: groupTitle, chapters: paths });
+        chapters.push({ part: partTitle, chapters: paths });
       }
     }
     chapters.push(...files.filter((file) => file !== "index.qmd"));
     return chapters;
   }
 
-  // The Quarto files of the product of `job`
+  // The Quarto files of the item of `job`
   private paths(job: Job): string[] {
     const folder = join(relative(this.folder, this.settings.shelfFolder), job.sheet["folder-name"]);
     const actions = this.settings.recipe.procedure.filter((action) => action instanceof QuartoFileAction);

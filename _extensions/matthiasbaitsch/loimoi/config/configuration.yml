@@ -3,10 +3,13 @@
 # _loimoi.yml and _collection.yml
 common-course-collection:
   lang:
-  name: "${block-path}"
-  base-name: "${folder-name}"
-  folder-name: "${nn}-${name}"
   link-format: html
+  # The patterns for each item; course and collection merged key by key, an item may override each
+  each-item:
+    name: "${block-path}"
+    base-name: "${folder-name}"
+    folder-name: "${nn}-${name}"
+    full-title:
 
 # _loimoi.yml
 course:
@@ -19,12 +22,15 @@ collection:
   first-number: 1
   recipe:
   parameters: {}
-  compartment:
-  products:
+  subfolder:
+  items:
 
-# product entry in _collection.yml
-product:
-  name:
+# an item in _collection.yml; an item that is just a path stands for `blocks: [path]`
+item:
   blocks:
-  group-title:
-  product-title:
+  title:
+  part-title:
+  name:
+  base-name:
+  folder-name:
+  full-title:

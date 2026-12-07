@@ -11,7 +11,7 @@ interface LinkedFile {
   file: string; // rendered file (HTML or PDF), absolute
 }
 
-interface ProductLinks {
+interface ItemLinks {
   title: string;
   files: LinkedFile[];
 }
@@ -19,10 +19,10 @@ interface ProductLinks {
 interface CollectionLinks {
   name: string;
   site: string;
-  products: ProductLinks[];
+  items: ItemLinks[];
 }
 
-// Pages with the links to the products of all collections, for the teacher, not published
+// Pages with the links to the items of all collections, for the teacher, not published
 export class TeacherLinkPages {
   readonly learningMaterial: LearningMaterial;
 
@@ -45,14 +45,14 @@ export class TeacherLinkPages {
     Deno.writeTextFileSync(join(this.learningMaterial.folder, "links-site.html"), this.sitePage());
   }
 
-  // One table per collection, one row per product; `href` makes the link to a rendered file
+  // One table per collection, one row per item; `href` makes the link to a rendered file
   private page(title: string, href: (collection: CollectionLinks, file: string) => string): string {
     const sections = this.collections().map((collection) => {
-      const rows = collection.products.map((product) => {
-        const cells = product.files.map((file) =>
+      const rows = collection.items.map((item) => {
+        const cells = item.files.map((file) =>
           `<td><a href="${escape(href(collection, file.file))}">${escape(file.label)}</a></td>`
         );
-        return `<tr><td>${escape(product.title)}</td>${cells.join("")}</tr>`;
+        return `<tr><td>${escape(item.title)}</td>${cells.join("")}</tr>`;
       });
       return `<h2>${escape(collection.name)}</h2>\n<table>\n${rows.join("\n")}\n</table>`;
     });
@@ -82,21 +82,21 @@ ${sections.join("\n\n")}
     if (settings.book) {
       const title = settings.bookTitle;
       const files = [{ label: title, file: join(settings.outputFolder, "index.html") }];
-      return { name: basename(collection.folder), site: settings.site, products: [{ title, files }] };
+      return { name: basename(collection.folder), site: settings.site, items: [{ title, files }] };
     }
     const linked = settings.recipe.procedure.filter((action): action is QuartoFileAction =>
       action instanceof QuartoFileAction && action.teacherLinkPagesLabel !== undefined
     );
     // The shelf as rendered by Quarto
     const renderedFolder = join(settings.outputFolder, relative(collection.folder, settings.shelfFolder));
-    const productLinks = new JobPlanner(collection).jobs().map(({ sheet }) => {
+    const itemLinks = new JobPlanner(collection).jobs().map(({ sheet }) => {
       const files = linked.map((action) => ({
         label: replacePlaceholders(action.teacherLinkPagesLabel as string, sheet),
         file: renderedFile(join(renderedFolder, sheet["folder-name"], action.file(sheet)), settings.linkFormat),
       }));
       return { title: `${sheet.nn} ${sheet["full-title"]}`, files };
     });
-    return { name: basename(collection.folder), site: settings.site, products: productLinks };
+    return { name: basename(collection.folder), site: settings.site, items: itemLinks };
   }
 }
 

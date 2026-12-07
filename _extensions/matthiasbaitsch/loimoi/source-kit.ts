@@ -1,4 +1,4 @@
-// The compartments for one product, from one or more building blocks
+// The subfolders for one item, from one or more building blocks
 
 import { join } from "jsr:@std/path@1";
 import { BuildingBlock } from "./building-block.ts";
@@ -6,13 +6,13 @@ import { Folder, NameOptions, PathOptions } from "./folder.ts";
 import { QmdDocument } from "./qmd-document.ts";
 
 export class SourceKit {
-  readonly blocks: BuildingBlock[]; // the building block of each compartment
-  readonly compartments: Folder[]; // in the order given
+  readonly blocks: BuildingBlock[]; // the building block of each subfolder
+  readonly subfolders: Folder[]; // in the order given
   private readonly documents: Record<string, QmdDocument> = {}; // by folder, read on first use
 
-  constructor(blocks: BuildingBlock[], compartments: Folder[]) {
+  constructor(blocks: BuildingBlock[], subfolders: Folder[]) {
     this.blocks = blocks;
-    this.compartments = compartments;
+    this.subfolders = subfolders;
   }
 
   blockName(options: NameOptions = {}): string {
@@ -23,15 +23,15 @@ export class SourceKit {
     return this.blocks[0].title;
   }
 
-  groupTitle(): string | undefined {
-    return this.blocks[0].groupTitle;
+  partTitle(): string | undefined {
+    return this.blocks[0].partTitle;
   }
 
   isEmpty(): boolean {
-    return this.compartments.length === 0;
+    return this.subfolders.length === 0;
   }
 
-  // The `.qmd` files of all compartments, or of their folder `folder`, as one document, read and validated once for
+  // The `.qmd` files of all subfolders, or of their folder `folder`, as one document, read and validated once for
   // all actions
   document(folder = "."): QmdDocument {
     if (!(folder in this.documents)) {
@@ -43,10 +43,10 @@ export class SourceKit {
   }
 
   files(pattern: string, options: PathOptions = {}): string[] {
-    return this.compartments.flatMap((compartment) => compartment.files(pattern, options));
+    return this.subfolders.flatMap((subfolder) => subfolder.files(pattern, options));
   }
 
   folders(pattern: string, options: PathOptions = {}): string[] {
-    return this.compartments.flatMap((compartment) => compartment.folders(pattern, options));
+    return this.subfolders.flatMap((subfolder) => subfolder.folders(pattern, options));
   }
 }

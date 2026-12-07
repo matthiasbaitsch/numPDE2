@@ -4,16 +4,22 @@ import { readYaml, Yaml } from "./utilities.ts";
 
 const parts = readYaml(new URL("./config/configuration.yml", import.meta.url).pathname) as Record<string, Yaml>;
 const common = parts["common-course-collection"];
+const patterns = common["each-item"] as Yaml;
 
 export class Configuration {
   private readonly values: Yaml;
   private readonly where: string; // where the values come from, for error messages
 
+  // `each-item`, where allowed, merged with that of `base` key by key
   private constructor(base: Yaml, values: Yaml, where: string) {
-    const wrong = Object.keys(values).filter((key) => !(key in base));
-    if (wrong.length > 0) throw new Error(`Settings not allowed in ${where}: ${wrong.join(", ")}`);
+    checkKeys(values, base, where);
     this.values = { ...base, ...values };
     this.where = where;
+    if ("each-item" in base) {
+      const eachItem = (values["each-item"] ?? {}) as Yaml;
+      checkKeys(eachItem, patterns, `each-item in ${where}`);
+      this.values["each-item"] = { ...(base["each-item"] as Yaml), ...eachItem };
+    }
   }
 
   static read(folder: string): Configuration {
@@ -50,10 +56,18 @@ export class Configuration {
     return this.get(key) as Yaml;
   }
 
-  // A configuration for each entry of `products`, undefined without
-  productConfigurations(): Configuration[] | undefined {
-    const entries = this.get("products") as Yaml[] | undefined;
-    return entries?.map((entry) => new Configuration(parts.product, entry, `an entry of products in ${this.where}`));
+  // The patterns for each item
+  eachItem(): Configuration {
+    return new Configuration(patterns, this.values["each-item"] as Yaml, `each-item in ${this.where}`);
+  }
+
+  // A configuration for each entry of `items`, undefined without; an item that is just a path is one building block
+  itemConfigurations(): Configuration[] | undefined {
+    const items = this.get("items") as (Yaml | string)[] | undefined;
+    return items?.map((item) => {
+      const values = typeof item === "string" ? { blocks: [item] } : item;
+      return new Configuration(parts.item, values, `an item in ${this.where}`);
+    });
   }
 
   // The value of `key`, `otherwise` if it has none
@@ -65,4 +79,9 @@ export class Configuration {
   private commonValues(): Yaml {
     return Object.fromEntries(Object.keys(common).map((key) => [key, this.values[key]]));
   }
+}
+
+function checkKeys(values: Yaml, allowed: Yaml, where: string): void {
+  const wrong = Object.keys(values).filter((key) => !(key in allowed));
+  if (wrong.length > 0) throw new Error(`Settings not allowed in ${where}: ${wrong.join(", ")}`);
 }

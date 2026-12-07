@@ -87,7 +87,7 @@ export class QmdCodeCell extends QmdNode {
 
   // From the `#|` lines
   options(): Yaml {
-    const options = this.lines.filter((line) => line.startsWith("#|")).map((line) => line.slice(2).trim());
+    const options = this.lines.filter((line) => line.startsWith("#|")).map((line) => line.replace(/^#\| ?/, ""));
     return (parseYaml(options.join("\n")) ?? {}) as Yaml;
   }
 
