@@ -10,11 +10,13 @@ import { DocumentAction } from "./document-action.ts";
 export class QuartoFileAction extends DocumentAction {
   readonly links: Record<string, string>; // label → file for `insert-links-page`, with placeholders
   readonly teacherLinkPagesLabel?: string; // label on the teacher link pages, with placeholders
+  readonly copyFolders: string[]; // folders of the subfolders copied next to the written file (`copy-folders`)
 
-  constructor(settings: Yaml) {
+  constructor(settings: Yaml, copyFolders: string[]) {
     super(settings);
     this.links = (settings.links ?? {}) as Record<string, string>;
     this.teacherLinkPagesLabel = settings["teacher-link-pages-label"] as string | undefined;
+    this.copyFolders = copyFolders;
   }
 
   file(sheet: ItemSheet): string {
@@ -33,23 +35,21 @@ export class QuartoFileAction extends DocumentAction {
     doc.write(file);
     const target = folder.sub(dirname(name));
     copyImages(doc, kit, target);
-    copyFolders(kit, target, this.process.includes("exercise-scaffold"));
+    copyFolders(kit, target, this.copyFolders, this.process.includes("exercise-scaffold"));
   }
 }
 
-// The folders in the subfolders next to the written file. Folders with a special meaning, neither of them into
-// work files: `src/` holds the code of the solution, copied; `zip/<name>/` is an extra download, becomes
-// `<name>.zip`, with its empty folders. All other folders copied.
-function copyFolders(kit: SourceKit, folder: ItemFolder, workFiles: boolean): void {
+// The folders `names` of the subfolders next to the written file, also into work files. Folders with a special
+// meaning, neither of them into work files: `src/` holds the code of the solution, copied; `zip/<name>/` is an extra
+// download, becomes `<name>.zip`, with its empty folders
+function copyFolders(kit: SourceKit, folder: ItemFolder, names: string[], workFiles: boolean): void {
   const zips: Record<string, Record<string, Uint8Array>> = {};
-  for (const [path, source] of folderFiles(kit)) {
+  for (const [path, source] of folderFiles(kit, [...names, "src", "zip"])) {
     const [top, name] = path.split("/");
     if (top === "zip") {
       zips[name] ??= {};
       zips[name][relative("zip", path)] = Deno.readFileSync(source);
-    } else if (top !== "src") {
-      folder.copy(source, path);
-    } else if (!workFiles) {
+    } else if (top !== "src" || !workFiles) {
       folder.copy(source, path);
     }
   }
@@ -65,7 +65,8 @@ function copyFolders(kit: SourceKit, folder: ItemFolder, workFiles: boolean): vo
 
 // Images referenced with a relative path, e.g. `![](images/sequence.svg)`, copied next to the written file
 function copyImages(doc: QmdDocument, kit: SourceKit, folder: ItemFolder): void {
-  for (const [, image] of doc.text().matchAll(/!\[[^\]]*\]\(([^)\s]+)/g)) {
+  for (const [, target] of doc.text().matchAll(/!\[.*?\]\((.*?)\)/g)) {
+    const image = imagePath(target);
     if (!image.includes("://") && !image.startsWith("/")) {
       const source = kit.subfolders.map((subfolder) => subfolder.absolutePath(image)).find((path) =>
         existsSync(path)
@@ -76,14 +77,19 @@ function copyImages(doc: QmdDocument, kit: SourceKit, folder: ItemFolder): void 
   }
 }
 
-// The files in the folders inside every subfolder as pairs (e.g. `data/fibonacci.csv`, absolute path), copied next to
-// the written file so code like `read.csv("data/…")` runs there; not the files directly in the subfolder.
-// Pairs, not a record: two subfolders may have a file with the same path
-function folderFiles(kit: SourceKit): [string, string][] {
+// The path from what stands in an image's parentheses, without a title after it (`"…"`, `'…'`) and without `<…>`
+function imagePath(target: string): string {
+  return target.replace(/\s+["'].*/, "").trim().replace(/^<(.*)>$/, "$1");
+}
+
+// The files in the folders `names` of every subfolder as pairs (e.g. `data/fibonacci.csv`, absolute path), copied next
+// to the written file so code like `read.csv("data/…")` runs there. Pairs, not a record: two subfolders may have a
+// file with the same path
+function folderFiles(kit: SourceKit, names: string[]): [string, string][] {
   return kit.subfolders.flatMap((subfolder) => {
     const root = subfolder.absolutePath();
-    const paths = studentFiles(root).map((source): [string, string] => [relative(root, source), source]);
-    return paths.filter(([path]) => dirname(path) !== ".");
+    const folders = names.map((name) => subfolder.absolutePath(name)).filter((path) => existsSync(path));
+    return folders.flatMap(studentFiles).map((source): [string, string] => [relative(root, source), source]);
   });
 }
 

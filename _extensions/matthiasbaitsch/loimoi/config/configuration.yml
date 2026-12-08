@@ -23,6 +23,7 @@ collection:
   recipe:
   parameters: {}
   subfolder:
+  copy-folders: [data, daten, scripts, skripte, notizen]
   items:
 
 # an item in _collection.yml; an item that is just a path stands for `blocks: [path]`

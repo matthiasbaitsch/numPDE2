@@ -21,12 +21,14 @@ export class Recipe {
   }
 
   // The recipe `name` for the collection in `folder`, its parameters filled in: the value from `parameters`,
-  // otherwise the declared default
-  static read(name: string, folder: string, parameters: Yaml): Recipe {
+  // otherwise the declared default; `copyFolders` for its Quarto files
+  static read(name: string, folder: string, parameters: Yaml, copyFolders: string[]): Recipe {
     const definition = readDefinition(name, folder);
     const values = { ...definition.parameters, ...parameters };
     return new Recipe(
-      definition.procedure.map((settings) => createAction(fillParameters(settings, values) as Yaml, folder)),
+      definition.procedure.map((settings) =>
+        createAction(fillParameters(settings, values) as Yaml, folder, copyFolders)
+      ),
     );
   }
 
@@ -71,8 +73,8 @@ function fillParameters(value: unknown, parameters: Yaml): unknown {
 }
 
 // An entry of `procedure`, by its key `action`: `quarto-file`, `notebook` or `archive`
-function createAction(settings: Yaml, collectionFolder: string): Action {
+function createAction(settings: Yaml, collectionFolder: string, copyFolders: string[]): Action {
   if (settings.action === "archive") return new ArchiveAction(settings, collectionFolder);
   if (settings.action === "notebook") return new NotebookAction(settings);
-  return new QuartoFileAction(settings);
+  return new QuartoFileAction(settings, copyFolders);
 }

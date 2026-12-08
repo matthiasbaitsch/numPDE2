@@ -32,7 +32,9 @@ export class SettingsResolver {
     const itemSettings = SettingsResolver.itemSettings(configuration.itemConfigurations());
     const eachItem = configuration.eachItem();
     const subfolderName = configuration.getString("subfolder", Conventions.subfolderName(name));
-    const recipe = Recipe.read(configuration.getString("recipe"), folder, configuration.getRecord("parameters"));
+    const parameters = configuration.getRecord("parameters");
+    const copyFolders = configuration.getStrings("copy-folders");
+    const recipe = Recipe.read(configuration.getString("recipe"), folder, parameters, copyFolders);
     const quarto = quartoConfig(folder);
     const project = (quarto.project ?? {}) as Yaml;
     const book = (quarto.book ?? {}) as Yaml;
