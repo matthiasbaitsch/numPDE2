@@ -1,7 +1,9 @@
 ::: {#exr-dirichlet-randbedingungen}
 ## Dirichlet-Randbedingungen
 
-Implementieren Sie die Funktion `apply_dirichlet_bcs!(K, r, dofs)` mit der das lineare Gleichungssystem so modifiziert wird, dass die Lösungen für die Freiheitsgrade in `dofs` gleich null sind. Verwenden Sie das Notebook `dirichlet-test.ipynb` auf Moodle zum Testen.
+Implementieren Sie die Funktion `apply_dirichlet_bcs!(K, r, dofs)` mit der das lineare Gleichungssystem so modifiziert wird, dass die Lösungen für die Freiheitsgrade in `dofs` gleich null sind. 
+
+Laden Sie hierfür das [Notebook](${work-files}) herunter, entpacken Sie es in den Ordner `projekt-aufgaben` und öffnen Sie es.
 
 ::: {.lm-solution}
 Code von `apply_dirichlet_bcs!` in `src/fem.jl` im Anhang.
