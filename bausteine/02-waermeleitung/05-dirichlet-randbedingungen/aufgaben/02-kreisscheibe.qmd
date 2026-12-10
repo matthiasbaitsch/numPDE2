@@ -46,14 +46,20 @@ $$
 w_{\mathrm{max}} = \frac{w \cdot r^2}{4 \cdot \lambda}.
 $$
 
+::: {.lm-scaffold}
+```{julia}
+# ...
+```
+:::
+
 ::: {.lm-solution}
 Parameter
 
 ```{julia}
 p = (
-    r = 2.2,
-    λ = 2.19,
-    w = 1.96
+    r=2.2,
+    λ=2.19,
+    w=1.96
 )
 ```
 
@@ -74,7 +80,7 @@ apply_dirichlet_bcs!(K, r, group(m, :boundarynodes))
 Gleichungssystem lösen
 
 ```{julia}
-θHat =  K \ r;
+θHat = K \ r;
 ```
 
 Vergleich mit der exakten Lösung
@@ -98,6 +104,12 @@ mplot(m, θHat, edgesvisible=true, edgecolor=:black)
 ### Dünn besetzte Matrix
 
 Wandeln Sie die Matrix $\mathbf{K}$ so um, dass nur die von null verschiedenen Einträge gespeichert werden. Vergleichen Sie die Zeit, die zum Lösen des LGS benötigt wird für die Ausgangsmatrix und die konvertierte Matrix (den Code müssen Sie zwei mal ausführen).
+
+::: {.lm-scaffold}
+```{julia}
+# ...
+```
+:::
 
 ```{.julia}
 using SparseArrays
@@ -127,8 +139,8 @@ Wie erklären Sie sich die Struktur der Matrix und den Unterschied in der Rechen
 ```{julia}
 using SparseArrays
 KSparse = sparse(K)
-@time That =  K \ r;
-@time That =  KSparse \ r;
+@time That = K \ r;
+@time That = KSparse \ r;
 ```
 
 ```{julia}
@@ -146,6 +158,12 @@ sp
 ### Zusatzaufgabe: Diskretisierungsfehler
 
 Mithilfe der Funktion der Temperaturverteilung (Notizen zur Vorlesung) können Sie die exakte Lösung in den Knotenpunkten berechnen und damit den Diskretisierungsfehler plotten.
+
+::: {.lm-scaffold}
+```{julia}
+# ...
+```
+:::
 
 ::: {.lm-solution}
 ```{julia}
