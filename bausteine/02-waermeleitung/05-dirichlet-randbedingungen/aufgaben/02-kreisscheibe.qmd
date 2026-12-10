@@ -19,11 +19,8 @@ Es soll die Temperaturverteilung einer Kreisscheibe mit homogenem Material und e
 
 ### Netz
 
-Erzeugen Sie mit Gmsh ein FE-Netz für ein kreisförmiges Gebiet mit dem Radius $r = 2.2$m. Die Elementgröße soll $h = 0.2$m betragen. Den Gmsh-Code können Sie direkt an `Mesh` übergeben.
+Das Netz für die Kreisscheibe mit dem Radius $r = 2.2$m und der Elementgröße $h = 0.2$m ist im Notebook vorgegeben. Erzeugt wird es mit dem Netzgenerator Gmsh. Schauen Sie sich einmal die Webseite von Gmsh an: <https://gmsh.info>.
 
-Zur Kontrolle: Sie sollten rund 500 Knoten und 1000 Elemente erhalten.
-
-::: {.lm-solution}
 ```{julia}
 m = Mesh("""
 SetFactory("OpenCASCADE");
@@ -39,9 +36,8 @@ MeshSize{:} = 0.2;
 // Create mesh
 Mesh 2;
 """)
-mplot(m, edgesvisible=true) |> mconf()
+mplot(m, edgesvisible=true)
 ```
-:::
 
 ### Temperaturverteilung
 
@@ -95,7 +91,7 @@ println("                             Error = ", 100 * abs(thetaMaxH - thetaMax)
 Temperaturverteilung
 
 ```{julia}
-mplot(m, θHat, edgesvisible=true, edgecolor=:black) |> mconf()
+mplot(m, θHat, edgesvisible=true, edgecolor=:black)
 ```
 :::
 
@@ -156,7 +152,7 @@ Mithilfe der Funktion der Temperaturverteilung (Notizen zur Vorlesung) können S
 θ = p.w / (4 * p.λ) * (p.r^2 .- [norm(coordinates(m, i))^2 for i = 1:nnodes(m)])
 e = abs.(θHat - θ)
 println("Maximum error: ", maximum(e))
-mplot(m, e) |> mconf()
+mplot(m, e)
 ```
 :::
 :::

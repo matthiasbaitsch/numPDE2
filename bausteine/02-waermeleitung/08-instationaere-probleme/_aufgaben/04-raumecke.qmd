@@ -45,8 +45,7 @@ Tipps:
 
 - Verwenden Sie die auf Moodle bereitgestellten Dateien als Ausgangspunkt
 
-::: {.lm-solution}
-Netz und Punkte
+Das Netz ist im Notebook vorgegeben.
 
 ```{julia}
 m = Mesh("""
@@ -108,7 +107,13 @@ MeshSize{:} = 0.025;
 
 Mesh 2;
 """)
+mplot(m, edgesvisible=true)
+```
 
+::: {.lm-solution}
+Punkte
+
+```{julia}
 c1 = nodeindex(m, on(Point(0.000, 1.565)))
 c2 = nodeindex(m, on(Point(0.115, 1.450)))
 c3 = nodeindex(m, on(Point(0.315, 1.250)))
@@ -119,7 +124,7 @@ i3 = nodeindex(m, on(Point(1.565, 1.250)))
 i4 = nodeindex(m, on(Point(1.565, 1.000)))
 nds = [c1, c2, c3, c4, i1, i2, i3, i4]
 
-p = mplot(m, edgesvisible=true) |> mconf()
+p = mplot(m, edgesvisible=true)
 scatter!(coordinates(m, nds))
 p
 ```
@@ -149,7 +154,7 @@ Stationäre Berechnung
 
 ```{julia}
 theta0 = K \ r;
-mplot(m, theta0) |> mconf()
+mplot(m, theta0)
 ```
 
 Transiente Berechnung: Anteile für innen und außen in `r` auf zwei Vektoren aufteilen
@@ -214,7 +219,7 @@ p
 Temperaturverteilung im letzten Schritt
 
 ```{julia}
-mplot(m, sol[end]) |> mconf()
+mplot(m, sol[end])
 ```
 :::
 :::

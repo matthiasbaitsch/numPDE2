@@ -1,0 +1,224 @@
+```{julia}
+#| include: false
+include(joinpath(dirname(Base.active_project()), "_setup.jl"))
+using MMJMesh
+using MMJMesh.Meshes: Mesh, group, nodeindices
+```
+
+# Discretizing the domain: Mesh generation
+
+```{=typst}
+#notiz("notizen/NP 2D 05 Mesh generation.pdf", 2)
+```
+
+## Gmsh
+
+![](bilder/gmsh-screenshot.jpg){width="45%"}
+
+- Free 2D/3D mesh generator with CAD engine and post-processor, interactive app and script language
+- Since 1997: mature, but a bit tricky to use
+- Screenshot: <https://gmsh.info>
+
+## Gmsh scripts
+
+A Gmsh script (`.geo`) describes the geometry and how to mesh it:
+
+1. Geometry: shapes such as rectangles and disks
+1. Physical groups: named parts of the domain and of the boundary
+1. Mesh size
+1. `Mesh 2;` generates a mesh of triangles
+
+In Julia, `Mesh("""…""")` passes the script to Gmsh and reads the mesh.
+
+Documentation and tutorials: <https://gmsh.info>
+
+## Example: Rectangle
+
+```{=typst}
+#show raw.where(block: true): set text(size: 12pt)
+```
+
+:::: {.columns}
+::: {.column width="55%"}
+```{julia}
+#| echo: true
+#| output: false
+m = Mesh("""
+SetFactory("OpenCASCADE");
+
+Rectangle(1) = {0, 0, 0, 2, 1};
+
+MeshSize{:} = 0.2;
+Mesh 2;
+""")
+```
+:::
+::: {.column width="45%"}
+```{julia}
+#| echo: false
+mplot(m, edgesvisible=true)
+```
+:::
+::::
+
+- `SetFactory("OpenCASCADE")`: shapes such as `Rectangle` and `Disk`
+- `Rectangle(1) = {x, y, z, dx, dy}`: lower left corner and side lengths
+- `MeshSize{:}`: target length of the element edges
+
+## Example: Disk
+
+```{=typst}
+#show raw.where(block: true): set text(size: 12pt)
+```
+
+:::: {.columns}
+::: {.column width="55%"}
+```{julia}
+#| echo: true
+#| output: false
+m = Mesh("""
+SetFactory("OpenCASCADE");
+
+Point(1) = {0, 0, 0};
+Disk(1) = {0, 0, 0, 2.2, 2.2};
+Point{1} In Surface{1};
+
+MeshSize{:} = 0.2;
+Mesh 2;
+""")
+```
+:::
+::: {.column width="45%"}
+```{julia}
+#| echo: false
+mplot(m, edgesvisible=true)
+```
+:::
+::::
+
+- `Disk(1) = {x, y, z, rx, ry}`: center and radii
+- `Point{1} In Surface{1}`: node at the center
+
+## Composed geometry
+
+```{=typst}
+#show raw.where(block: true): set text(size: 12pt)
+```
+
+:::: {.columns}
+::: {.column width="55%"}
+```{julia}
+#| echo: true
+#| output: false
+m = Mesh("""
+SetFactory("OpenCASCADE");
+
+Rectangle(1) = {0, 0, 0, 2, 2};
+Rectangle(2) = {2, 1, 0, 1, 1};
+Coherence;
+
+Physical Surface("s1") = {1};
+Physical Surface("s2") = {2};
+Physical Curve("bN") = {5, 6, 7};
+Physical Curve("bR1") = {1, 2};
+Physical Curve("bR2") = {4};
+Physical Curve("bD") = {8};
+
+MeshSize{:} = 0.2;
+Mesh 2;
+""")
+```
+:::
+::: {.column width="45%"}
+```{julia}
+#| echo: false
+mplot(m, edgesvisible=true)
+```
+:::
+::::
+
+- `Coherence`: merges the rectangles, the meshes fit together
+- `Physical …`: physical groups, see the next slides
+
+## Physical groups
+
+```{=typst}
+#show raw.where(block: true): set text(size: 12pt)
+```
+
+:::: {.columns}
+::: {.column width="55%"}
+```
+Physical Surface("s1") = {1};
+Physical Surface("s2") = {2};
+Physical Curve("bN") = {5, 6, 7};
+Physical Curve("bR1") = {1, 2};
+Physical Curve("bR2") = {4};
+Physical Curve("bD") = {8};
+```
+:::
+::: {.column width="45%"}
+```{julia}
+#| echo: false
+mplot(m)
+```
+:::
+::::
+
+- A physical group is a named set of surfaces or curves, e.g. `bR1` contains the curves 1 and 2
+- Surfaces: regions with their own material ($\lambda$, $w$); curves: parts of the boundary with their own boundary condition
+- `mplot` colors triangles and boundary edges by group
+- Once there are physical groups, Gmsh only exports elements that belong to one: every surface needs a physical group
+
+## Finding the numbers
+
+- `Coherence` splits the curves where the rectangles touch, Gmsh numbers the pieces itself
+- Look up the numbers in the Gmsh app (<https://gmsh.info>):
+  1. Open the script
+  1. *Tools → Options → Geometry → Visibility*: check curve and surface labels
+
+## Physical groups in MMJMesh
+
+```{=typst}
+#show raw.where(block: true): set text(size: 12pt)
+```
+
+| Gmsh | MMJMesh |
+|------|---------|
+| `Physical Surface("s1")` | `group(m, :s1)`: triangles |
+| `Physical Curve("bD")` | `group(m, :bD)`: edges on the curve |
+| | `group(m, :bD0)`: nodes on the curve |
+| predefined | `group(m, :elements)`, `group(m, :boundarynodes)` |
+
+```{julia}
+#| echo: true
+length(group(m, :s2)), length(group(m, :bD)), collect(nodeindices(m, :bD0))
+```
+
+- The name of the group becomes a symbol: `"bD"` → `:bD`
+- For each curve group, MMJMesh adds the nodes on the curve as a group with `0` appended
+
+## Using physical groups
+
+```{=typst}
+#show raw.where(block: true): set text(size: 12pt)
+```
+
+```{.julia}
+setdata!(group(m, :s1), :kefunc, heat_ke(1.0))
+setdata!(group(m, :s2), :kefunc, heat_ke(20.0))
+setdata!(group(m, :elements), :refunc, heat_re(1.0))
+
+setdata!(group(m, :bR1), :kefunc, robin_ke(hₐ))
+setdata!(group(m, :bR1), :refunc, robin_re(hₐ, θₐ))
+setdata!(group(m, :bR2), :kefunc, robin_ke(hᵢ))
+setdata!(group(m, :bR2), :refunc, robin_re(hᵢ, θᵢ))
+
+K, r = assemble_kr(m)
+apply_dirichlet_bcs!(K, r, group(m, :bD0))
+```
+
+- Surface groups: material, assembled over the triangles
+- Curve groups: Robin boundary conditions, assembled over the edges
+- Node groups: Dirichlet boundary conditions
+- `bN` needs nothing: insulated boundaries contribute nothing

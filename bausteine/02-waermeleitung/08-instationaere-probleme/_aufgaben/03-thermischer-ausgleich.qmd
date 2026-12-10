@@ -31,8 +31,7 @@ nr = [i for i = nodeindices(m) if coordinate(node(m, i), 1) > 0.1]
 
 Eine bessere Lösung ist in Arbeit.
 
-::: {.lm-solution}
-Netz
+Das Netz ist im Notebook vorgegeben.
 
 ```{julia}
 m = Mesh("""
@@ -51,11 +50,17 @@ MeshSize{:} = 0.005;
 
 Mesh 2;
 """)
+mplot(m, edgesvisible=true)
+```
 
+::: {.lm-solution}
+Knoten der Teilgebiete
+
+```{julia}
 nl = [i for i = nodeindices(m) if coordinate(node(m, i), 1) < 0.1]
 nr = [i for i = nodeindices(m) if coordinate(node(m, i), 1) > 0.1]
 
-p = mplot(m, edgesvisible=true) |> mconf()
+p = mplot(m, edgesvisible=true)
 scatter!(coordinates(m, nl), color=:hotpink)
 scatter!(coordinates(m, nr), color=:steelblue)
 p
@@ -74,7 +79,7 @@ Anfangswert
 t0 = zeros(nnodes(m))
 t0[nl] .= -10
 t0[nr] .= 10
-mplot(m, t0) |> mconf()
+mplot(m, t0)
 ```
 
 Anfangswertproblem definieren und lösen
@@ -100,7 +105,7 @@ p
 ```
 
 ```{julia}
-mplot(m, s[end], edgesvisible=true) |> mconf()
+mplot(m, s[end], edgesvisible=true)
 ```
 :::
 :::

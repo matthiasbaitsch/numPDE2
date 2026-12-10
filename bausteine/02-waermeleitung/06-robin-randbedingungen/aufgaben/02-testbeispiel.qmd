@@ -21,19 +21,7 @@ update_theme!(colormap=:acton)
 
 ![](bilder/beispiel-fischer-2008.png){width="70%" fig-align="center"}
 
-aus Fischer et al. (2008): Lehrbuch der Bauphysik.
-
-::: {.lm-solution}
-Parameter
-
-```{julia}
-ti = 20
-hi = 1 / 0.13
-ta = -10
-ha = 1 / 0.04
-```
-
-Netz
+aus Fischer et al. (2008): Lehrbuch der Bauphysik. Das Netz ist im Notebook vorgegeben.
 
 ```{julia}
 m = Mesh("""
@@ -53,7 +41,17 @@ Physical Surface("s3") = {3};
 MeshSize{:} = 0.015/2;
 Mesh 2;
 """)
-mplot(m, edgesvisible=true) |> mconf()
+mplot(m, edgesvisible=true)
+```
+
+::: {.lm-solution}
+Parameter
+
+```{julia}
+ti = 20
+hi = 1 / 0.13
+ta = -10
+ha = 1 / 0.04
 ```
 
 Problem definieren
@@ -78,7 +76,7 @@ K, r = assemble_kr(m);
 Temperaturverteilung
 
 ```{julia}
-mplot(m, θHat) |> mconf()
+mplot(m, θHat)
 ```
 
 ```{julia}

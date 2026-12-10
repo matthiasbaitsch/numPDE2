@@ -1,0 +1,84 @@
+```{julia}
+#| label: setup
+#| include: false
+using Revise
+using LinearAlgebra
+import CairoMakie
+using MMJMesh
+using MMJMesh.Plots
+using MMJMesh.Meshes
+using MMJMesh.Utilities
+include("src/fem.jl")
+include("src/heat.jl")
+```
+
+::: {#exr-quadratische-platte}
+## Quadratische Platte
+
+Berechnen Sie die Temperaturverteilung in einer quadratischen Platte mit der Seitenlänge 1, der Wärmeleitfähigkeit $\lambda = 1$ und der Wärmequelle $w = 1$.
+
+### Gleichungssystem
+
+Speichern Sie `heat_ke` und `heat_re` im vorgegebenen Netz und stellen Sie mit `assemble_kr` das Gleichungssystem auf.
+
+```{julia}
+p = (λ = 1.0, w = 1.0)
+m = Mesh(1, 1, 4, 4, meshtype=TRIANGLE)
+mplot(m, edgesvisible=true)
+```
+
+::: {.lm-scaffold}
+```{julia}
+# ...
+```
+:::
+
+::: {.lm-solution}
+```{julia}
+setdata!(group(m, :elements), :kefunc, heat_ke(p.λ))
+setdata!(group(m, :elements), :refunc, heat_re(p.w))
+K, r = assemble_kr(m)
+```
+:::
+
+### Lösen
+
+Lösen Sie das Gleichungssystem. Was fällt Ihnen auf?
+
+::: {.lm-scaffold}
+```{julia}
+# ...
+```
+:::
+
+::: {.lm-solution}
+```{julia}
+θHat = K \ r
+extrema(θHat)
+```
+
+Julia meldet keinen Fehler, aber die Temperaturen sind astronomisch groß und an allen Knoten fast gleich. Mit der Platte hat das nichts zu tun.
+:::
+
+### Woran es liegt
+
+Berechnen Sie $\mathbf{K} \, \mathbf{1}$ mit $\mathbf{1} = (1, \ldots, 1)\mtran$. Was bedeutet das Ergebnis? Welches Randwertproblem haben Sie gelöst?
+
+::: {.lm-scaffold}
+```{julia}
+# ...
+```
+:::
+
+::: {.lm-solution}
+```{julia}
+maximum(abs.(K * ones(nnodes(m))))
+```
+
+```{julia}
+rank(K), nnodes(m)
+```
+
+![](bilder/quadratische-platte-loesung.png){width="100%" fig-align="center"}
+:::
+:::

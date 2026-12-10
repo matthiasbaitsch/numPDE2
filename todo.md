@@ -33,6 +33,14 @@
 - [ ]  In den Aufgaben Abschnitte als `###`-Überschriften statt fett gesetzter Absätze (`**Auf dem Papier
   lösen**`, `**Zu Punkt 1**`, …), weil sie eine logische Gliederung sind. So ist es in Mathe B; die Größe der
   `###` kommt aus `tinh-assignments`.
+- [ ]  Zum Nachdenken, nicht in diesem Semester: Assemblierung ohne Funktionen, die Funktionen zurückgeben (`heat_ke(λ)`, `pile_ke(EA, C)` usw. mit `setdata!(…, :kefunc, …)`), das ist für die Studierenden zu schwierig.
+  - Idee: ein Struct je Teilgebiet bzw. Randabschnitt mit den Daten seines Terms der schwachen Form, z.B. `struct Heat; λ; w; end` und `struct Robin; h; θs; end`, beim Bohrpfahl `Pile(EA, C, n)`, `Spring(S)`, `Force(F)`. Gespeichert wie bisher über Gruppen im Netz, aber unter einem Schlüssel: `setdata!(group(m, :S1), :props, Heat(1.0, 250.0))`.
+  - Welche Formel gilt, entscheidet der Typ des zweiten Arguments: `ke(e, p::Heat)`, `re(e, p::Heat)`, `ke(g, p::Robin)`, `re(g, p::Robin)`. Für Elemente ohne Daten liefert `data` `nothing`, dafür `ke(e, ::Nothing) = zeros(nnodes(e), nnodes(e))` und `re(e, ::Nothing) = zeros(nnodes(e))`.
+  - `assemble_kr(m)` ohne `if`: `p = data(e, :props)`, `K[I, I] += ke(e, p)`, `r[I] += re(e, p)`. Keine Funktionen als Werte, kein überladener Aufruf.
+  - Folgen: Pro Element gilt der Struct der kleinsten Gruppe, `w` muss also in jeder Gruppe stehen (nicht mehr λ je Teilgebiet und `w` für `:elements`). Structs mit nur einem Beitrag (`Spring`, `Force`) brauchen Nullbeiträge `re(n, ::Spring)` und `ke(n, ::Force)`, oder allgemein `ke(e, p)` statt `ke(e, ::Nothing)` (kürzer, aber eine vergessene Methode ergibt stillschweigend null).
+  - Performance: kein Problem, eher schneller als jetzt (einmal `data` je Element statt bis zu viermal `hasdata`/`data`, jedes sucht alle Gruppen durch); die Nullbeiträge fallen nicht ins Gewicht. Was bremst, ist das volle `K` und `K \ r`.
+  - Betroffen: Bohrpfahl 05 („Parametrisierte Funktionen“ wird zu einer Aufgabe über die Structs, „Assemblierung mit Netz“ und „Funktion für die Assemblierung“ anpassen), `src/` und `setdata!`-Zeilen in Wärmeleitung 04–08.
+  - Verworfen: anonyme Funktionen (`e -> heat_ke(e, λ)`, dasselbe Problem, fällt nur weniger auf), Structs mit überladenem Aufruf (`(ke::HeatKe)(e)`, durch Dispatch über das zweite Argument überflüssig), eine Funktion je Term der schwachen Form (Schleife mehrfach, allgemeines `assemble_kr` geht verloren), ein `HeatProblem` mit Eigenschaften je Gruppenname als NamedTuples (Komma bei einem Eintrag, Tippfehler ergeben stillschweigend 0).
 
 ## Extension `tinh`
 

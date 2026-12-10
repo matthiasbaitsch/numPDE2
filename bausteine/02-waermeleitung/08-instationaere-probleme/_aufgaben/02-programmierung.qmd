@@ -36,27 +36,7 @@ Code von `assemble_kmr` in `src/fem.jl` im Anhang.
 
 ### Verifikation
 
-Verifizieren Sie Ihren Code mit dem auf Moodle bereitgestellten Testproblem in `08-verifikation.ipynb`.
-
-::: {.lm-solution}
-Verification of transient solution of 1D rod from the [NAFEMS](https://www.nafems.org) test suite, see section "1D Single Equation" on [wolfram.com](https://reference.wolfram.com/language/PDEModels/tutorial/HeatTransfer/HeatTransferVerificationTests.html).
-
-Helper function to plot solution of initial value problem
-
-```{julia}
-function splot(sol)
-    t = sol.t
-    y = stack(sol.u, dims=1)
-    p = Figure()
-    Axis(p[1, 1])
-    for i = 1:size(y, 2)
-        scatterlines!(t, y[:, i])
-    end
-    p
-end
-```
-
-Mesh
+Verifizieren Sie Ihren Code mit dem auf Moodle bereitgestellten Testproblem in `08-verifikation.ipynb`. Das Netz ist im Notebook vorgegeben.
 
 ```{julia}
 m = Mesh("""
@@ -81,7 +61,25 @@ Physical Surface("s") = {1};
 MeshSize{:} = 0.002;
 Mesh 2;
 """)
-mplot(m, edgesvisible=true) |> mconf()
+mplot(m, edgesvisible=true)
+```
+
+::: {.lm-solution}
+Verification of transient solution of 1D rod from the [NAFEMS](https://www.nafems.org) test suite, see section "1D Single Equation" on [wolfram.com](https://reference.wolfram.com/language/PDEModels/tutorial/HeatTransfer/HeatTransferVerificationTests.html).
+
+Helper function to plot solution of initial value problem
+
+```{julia}
+function splot(sol)
+    t = sol.t
+    y = stack(sol.u, dims=1)
+    p = Figure()
+    Axis(p[1, 1])
+    for i = 1:size(y, 2)
+        scatterlines!(t, y[:, i])
+    end
+    p
+end
 ```
 
 Element functions
@@ -149,7 +147,7 @@ splot(s3)
 Plot results
 
 ```{julia}
-mplot(m, s1.u[end]) |> mconf()
+mplot(m, s1.u[end])
 ```
 
 Compare to reference value: The relative error should be smaller than one permille.
