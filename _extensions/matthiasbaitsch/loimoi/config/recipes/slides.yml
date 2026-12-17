@@ -1,5 +1,6 @@
 parameters:
   links: {} # label → file, with placeholders
+  pdf: false # also a PDF of reveal.js slides, needs post-render in the Quarto configuration
 
 procedure:
   - action: quarto-file
@@ -7,6 +8,7 @@ procedure:
     title: "${full-title}"
     process: [insert-links-page]
     links: "${links}"
+    pdf: "${pdf}"
     teacher-link-pages-label: "${slides-label}"
 
   - action: zip-folders # each folder <name>/ in zip/ of the subfolders becomes <name>.zip

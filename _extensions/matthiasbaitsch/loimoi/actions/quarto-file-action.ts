@@ -8,12 +8,14 @@ import { DocumentAction } from "./document-action.ts";
 
 export class QuartoFileAction extends DocumentAction {
   readonly links: Record<string, string>; // label → file for `insert-links-page`, with placeholders
+  readonly pdf: boolean; // also a PDF of the rendered reveal.js slides, made by the post-render script
   readonly teacherLinkPagesLabel?: string; // label on the teacher link pages, with placeholders
   readonly copyFolders: string[]; // folders of the subfolders copied next to the written file (`copy-folders`)
 
   constructor(settings: Yaml, copyFolders: string[]) {
     super(settings);
     this.links = (settings.links ?? {}) as Record<string, string>;
+    this.pdf = settings.pdf === true;
     this.teacherLinkPagesLabel = settings["teacher-link-pages-label"] as string | undefined;
     this.copyFolders = copyFolders;
   }
@@ -23,12 +25,14 @@ export class QuartoFileAction extends DocumentAction {
   }
 
   run(kit: SourceKit, sheet: Record<string, string>, folder: ItemFolder): void {
-    const links = Object.entries(this.links).map(([label, file]) => [
-      replacePlaceholders(label, sheet),
-      replacePlaceholders(file, sheet),
-    ]);
     const [path] = this.files(kit, sheet);
-    const doc = withDownloadUrls(this.document(kit.document(), kit, sheet, Object.fromEntries(links)), folder.url);
+    const links: Record<string, string> = {};
+    for (const [label, file] of Object.entries(this.links)) {
+      links[replacePlaceholders(label, sheet)] = replacePlaceholders(file, sheet);
+    }
+    const pdfFile = this.pdf ? path.replace(/\.qmd$/, ".pdf") : undefined;
+    if (pdfFile !== undefined) links[sheet["pdf-label"]] = pdfFile;
+    const doc = withDownloadUrls(this.document(kit.document(), kit, sheet, links), folder.url, pdfFile);
     const file = folder.path(path);
     ensureDirSync(dirname(file));
     doc.write(file);
@@ -58,14 +62,15 @@ function copyImages(doc: QmdDocument, kit: SourceKit, folder: ItemFolder): void 
   }
 }
 
-// Relative links to zips, the downloads, made absolute, as a downloaded PDF has no zip next to it; relative to the item
-// folder, on the site at `url`, also in a Quarto file in a project folder; nothing without `url`
-function withDownloadUrls(doc: QmdDocument, url: string | undefined): QmdDocument {
+// Relative links to zips and to `pdfFile`, the downloads, made absolute, as a downloaded PDF has no zip next to it;
+// relative to the item folder, on the site at `url`, also in a Quarto file in a project folder; nothing without `url`
+function withDownloadUrls(doc: QmdDocument, url: string | undefined, pdfFile?: string): QmdDocument {
   if (url === undefined) return doc;
+  const isDownload = (target: string) => (target.endsWith(".zip") && isRelative(target)) || target === pdfFile;
   const absolute = (line: string) =>
     line.replace(
       /\]\((.*?)\)/g,
-      (link, target) => target.endsWith(".zip") && isRelative(target) ? `](${new URL(target, `${url}/`)})` : link,
+      (link, target) => isDownload(target) ? `](${new URL(target, `${url}/`)})` : link,
     );
   return new QmdDocument(doc.header, doc.nodes.map((node) => node.transformText(absolute)));
 }

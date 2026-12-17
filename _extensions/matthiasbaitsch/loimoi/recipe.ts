@@ -38,6 +38,11 @@ export class Recipe {
     for (const action of this.procedure) Object.assign(values, action.providedPlaceholder(job.kit, values));
     for (const action of this.procedure) action.run(job.kit, values, job.folder);
   }
+
+  // The actions that write slides of which a PDF is made
+  pdfActions(): QuartoFileAction[] {
+    return this.procedure.filter((action) => action instanceof QuartoFileAction).filter((action) => action.pdf);
+  }
 }
 
 // The actions of the included recipe come first; on the same parameter, the including recipe's default wins

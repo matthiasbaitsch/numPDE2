@@ -1,4 +1,5 @@
 import { existsSync } from "jsr:@std/fs@1";
+import { join, relative } from "jsr:@std/path@1";
 import { JobPlanner } from "./job-planner.ts";
 import type { CollectionSettings } from "./settings.ts";
 
@@ -17,6 +18,11 @@ export class Collection {
     const jobs = new JobPlanner(this).jobs();
     this.prepareShelf();
     for (const job of jobs) this.settings.recipe.run(job);
+  }
+
+  // Where Quarto puts what it renders from `file`, with the extension of `file`
+  outputFile(file: string): string {
+    return join(this.settings.outputFolder, relative(this.folder, file));
   }
 
   // The items of the last run removed

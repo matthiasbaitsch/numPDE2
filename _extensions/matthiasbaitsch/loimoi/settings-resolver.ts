@@ -39,6 +39,7 @@ export class SettingsResolver {
     const project = (quarto.project ?? {}) as Yaml;
     const book = (quarto.book ?? {}) as Yaml;
     const outputPath = (project["output-dir"] ?? ".") as string;
+    if (recipe.pdfActions().length > 0) checkPostRender(project, folder);
     const lang = configuration.getString("lang", (quarto.lang as string | undefined) ?? Conventions.lang(name) ?? "en");
     const course = this.courseSettings();
     const outputUrl = siteUrl(course.site, outputPath);
@@ -106,6 +107,14 @@ function quartoConfig(folder: string): Yaml {
     throw new Error(`quarto inspect failed in ${folder}: ${new TextDecoder().decode(output.stderr)}`);
   }
   return JSON.parse(new TextDecoder().decode(output.stdout)).config as Yaml;
+}
+
+// Only Quarto can start the script that makes the PDFs
+function checkPostRender(project: Yaml, folder: string): void {
+  const scripts = [project["post-render"] ?? []].flat() as string[];
+  if (!scripts.some((script) => script.endsWith("loimoi/post-render.ts"))) {
+    throw new Error(`pdf: true in ${folder} needs post-render: …/loimoi/post-render.ts in the Quarto configuration`);
+  }
 }
 
 // The URL of the output folder: the first folder in `outputPath` is the one published at `site`, the rest the path in the

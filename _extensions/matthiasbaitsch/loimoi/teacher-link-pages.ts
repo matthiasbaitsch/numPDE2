@@ -88,13 +88,11 @@ ${sections.join("\n\n")}
     const linked = settings.recipe.procedure.filter((action): action is QuartoFileAction =>
       action instanceof QuartoFileAction && action.teacherLinkPagesLabel !== undefined
     );
-    // The shelf as rendered by Quarto
-    const renderedFolder = join(settings.outputFolder, relative(collection.folder, settings.shelfFolder));
-    const itemLinks = new JobPlanner(collection).jobs().map(({ kit, sheet }) => {
+    const itemLinks = new JobPlanner(collection).jobs().map(({ kit, sheet, folder }) => {
       const files = linked.flatMap((action) =>
         action.files(kit, sheet).map((file) => ({
           label: replacePlaceholders(action.teacherLinkPagesLabel as string, sheet),
-          file: renderedFile(join(renderedFolder, sheet["folder-name"], file), settings.linkFormat),
+          file: renderedFile(collection.outputFile(folder.path(file)), settings.linkFormat),
         }))
       );
       return { title: `${sheet.nn} ${sheet["full-title"]}`, files };
