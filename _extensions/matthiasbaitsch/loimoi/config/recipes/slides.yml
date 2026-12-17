@@ -8,3 +8,6 @@ procedure:
     process: [insert-links-page]
     links: "${links}"
     teacher-link-pages-label: "${slides-label}"
+
+  - action: zip-folders # each folder <name>/ in zip/ of the subfolders becomes <name>.zip
+    from: zip

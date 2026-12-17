@@ -6,9 +6,11 @@ import { unzipSync, zipSync } from "npm:fflate@0.8";
 // building blocks may bring a file of the same name
 export class ItemFolder {
   readonly folder: string;
+  readonly url?: string; // the folder on the published site, undefined without `site`
 
-  constructor(folder: string) {
+  constructor(folder: string, url?: string) {
     this.folder = folder;
+    this.url = url;
   }
 
   path(path: string): string {
@@ -16,7 +18,7 @@ export class ItemFolder {
   }
 
   sub(path: string): ItemFolder {
-    return new ItemFolder(this.path(path));
+    return new ItemFolder(this.path(path), this.url === undefined ? undefined : `${this.url}/${path}`);
   }
 
   copy(source: string, path: string): void {

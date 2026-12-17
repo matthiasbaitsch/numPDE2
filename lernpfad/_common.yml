@@ -2,6 +2,8 @@
 # _quarto.yml, deshalb nur, was alle gleich haben; Pfade relativ zum Ordner der Collection
 project:
   pre-render: _extensions/matthiasbaitsch/loimoi/pre-render.ts
+  resources:
+    - c/**/*.zip
 
 lang: de
 

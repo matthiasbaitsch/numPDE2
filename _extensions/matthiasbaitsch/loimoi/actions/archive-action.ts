@@ -3,28 +3,29 @@ import { basename, join, relative } from "jsr:@std/path@1";
 import { ItemFolder } from "../item-folder.ts";
 import { SourceKit } from "../source-kit.ts";
 import { replacePlaceholders, studentFiles, Yaml } from "../utilities.ts";
-import { ItemSheet } from "../item-sheet-maker.ts";
 import { Action } from "./action.ts";
 
 // An entry of `add`: a path, or a path with a new name
 type Entry = string | Record<string, string>;
 
 export class ArchiveAction extends Action {
+  readonly name: string;
   readonly add: Entry[];
   readonly collectionFolder: string; // for the entries `./path`
 
   constructor(settings: Yaml, collectionFolder: string) {
     super(settings);
+    this.name = settings.name as string;
     this.add = (settings.add ?? []) as Entry[];
     this.collectionFolder = collectionFolder;
   }
 
-  file(sheet: ItemSheet): string {
-    return `${replacePlaceholders(this.name, sheet)}.zip`;
+  files(_kit: SourceKit, sheet: Record<string, string>): string[] {
+    return [`${replacePlaceholders(this.name, sheet)}.zip`];
   }
 
   // Zips the folder `name`, which other actions may have filled, with the files of `add`
-  run(kit: SourceKit, sheet: ItemSheet, folder: ItemFolder): void {
+  run(kit: SourceKit, sheet: Record<string, string>, folder: ItemFolder): void {
     const name = replacePlaceholders(this.name, sheet);
     for (const entry of this.add) {
       const [source, newName] = typeof entry === "string" ? [entry, undefined] : Object.entries(entry)[0];

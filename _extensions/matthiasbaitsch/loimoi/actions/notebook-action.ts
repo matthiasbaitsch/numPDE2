@@ -1,6 +1,5 @@
 import { basename, join } from "jsr:@std/path@1";
 import { ItemFolder } from "../item-folder.ts";
-import { ItemSheet } from "../item-sheet-maker.ts";
 import { SourceKit } from "../source-kit.ts";
 import { replacePlaceholders, Yaml } from "../utilities.ts";
 import { DocumentAction } from "./document-action.ts";
@@ -15,18 +14,20 @@ export class NotebookAction extends DocumentAction {
     this.from = (settings.from ?? ".") as string;
   }
 
-  file(sheet: ItemSheet): string {
-    return `${replacePlaceholders(this.name, sheet)}.zip`;
+  files(kit: SourceKit, sheet: Record<string, string>): string[] {
+    return this.hasCode(kit) ? [`${replacePlaceholders(this.name, sheet)}.zip`] : [];
   }
 
-  // Not for an item without code in `from`, e.g. paper-only exercises; the file check first spares the parse
-  override runs(kit: SourceKit): boolean {
+  run(kit: SourceKit, sheet: Record<string, string>, folder: ItemFolder): void {
+    if (this.hasCode(kit)) {
+      const doc = this.document(kit.document(this.from), kit, sheet);
+      const name = replacePlaceholders(this.name, sheet);
+      folder.zip({ [`${basename(name)}.ipynb`]: new TextEncoder().encode(doc.ipynb()) }, `${name}.zip`);
+    }
+  }
+
+  // Nothing to do for an item without code in `from`, e.g. paper-only exercises; the file check first spares the parse
+  private hasCode(kit: SourceKit): boolean {
     return kit.files(join(this.from, "*.qmd")).length > 0 && kit.document(this.from).hasCode();
-  }
-
-  run(kit: SourceKit, sheet: ItemSheet, folder: ItemFolder): void {
-    const doc = this.document(kit.document(this.from), kit, sheet);
-    const name = replacePlaceholders(this.name, sheet);
-    folder.zip({ [`${basename(name)}.ipynb`]: new TextEncoder().encode(doc.ipynb()) }, `${name}.zip`);
   }
 }

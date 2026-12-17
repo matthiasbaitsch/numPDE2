@@ -19,3 +19,6 @@ procedure:
     subtitle: "${full-title}"
     process: [attach-src, show-markers]
     teacher-link-pages-label: "${preview-label}"
+
+  - action: zip-folders # each folder <name>/ in zip/ of the subfolders becomes <name>.zip
+    from: zip

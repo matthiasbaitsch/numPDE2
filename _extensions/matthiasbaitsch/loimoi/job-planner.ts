@@ -1,13 +1,15 @@
 import { join } from "jsr:@std/path@1";
 import type { Collection } from "./collection.ts";
-import { ItemSheet, ItemSheetMaker } from "./item-sheet-maker.ts";
+import { ItemFolder } from "./item-folder.ts";
+import { ItemSheetMaker } from "./item-sheet-maker.ts";
 import { SourceKit } from "./source-kit.ts";
 import { SourceMaterial } from "./source-material.ts";
 
 // Everything needed to make one item
 export interface Job {
   kit: SourceKit;
-  sheet: ItemSheet;
+  sheet: Record<string, string>;
+  folder: ItemFolder; // on the shelf, not created yet
 }
 
 // The jobs of a collection: kits from the source material, item sheets from the item sheet maker
@@ -27,9 +29,11 @@ export class JobPlanner {
     const settings = this.collection.settings;
     const items = settings.items ??
       this.sourceMaterial.defaultBlocks(settings.subfolderName).map((block) => ({ blocks: [block] }));
+    const shelf = new ItemFolder(settings.shelfFolder, settings.shelfUrl);
     return items.map((item, i) => {
       const kit = this.sourceMaterial.kit(item.blocks.map((block) => join(block, settings.subfolderName)));
-      return { kit, sheet: this.sheetMaker.make(settings.firstNumber + i, kit, item) };
+      const sheet = this.sheetMaker.make(settings.firstNumber + i, kit, item);
+      return { kit, sheet, folder: shelf.sub(sheet["folder-name"]) };
     });
   }
 }

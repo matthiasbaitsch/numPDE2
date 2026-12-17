@@ -3,3 +3,6 @@ procedure:
     name: "${base-name}"
     title: "${title}"
     process: [demote-headings, remove-pauses]
+
+  - action: zip-folders # each folder <name>/ in zip/ of the subfolders becomes <name>.zip
+    from: zip

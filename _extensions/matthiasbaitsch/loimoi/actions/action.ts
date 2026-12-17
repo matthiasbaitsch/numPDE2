@@ -1,24 +1,23 @@
-import { ItemSheet } from "../item-sheet-maker.ts";
 import { ItemFolder } from "../item-folder.ts";
 import { SourceKit } from "../source-kit.ts";
 import { Yaml } from "../utilities.ts";
 
 export abstract class Action {
-  readonly name: string;
-  readonly provides?: string; // placeholder whose value is the file this action writes
+  private readonly providesKey?: string; // `provides`: the placeholder the one file of this action fills
 
   constructor(settings: Yaml) {
-    this.name = settings.name as string;
-    this.provides = settings.provides as string | undefined;
+    this.providesKey = settings.provides as string | undefined;
   }
 
-  // The file this action writes, relative to the folder
-  abstract file(sheet: ItemSheet): string;
+  // The files this action writes for the item of `kit`, relative to the item folder; none if it does nothing
+  abstract files(kit: SourceKit, sheet: Record<string, string>): string[];
 
-  // Whether the action runs for the item of `kit`
-  runs(_kit: SourceKit): boolean {
-    return true;
+  // The placeholder of `provides` with the file this action writes; empty without `provides` or if it writes nothing.
+  // An action with `provides` writes at most one file
+  providedPlaceholder(kit: SourceKit, sheet: Record<string, string>): Record<string, string> {
+    const [file] = this.files(kit, sheet);
+    return this.providesKey === undefined || file === undefined ? {} : { [this.providesKey]: file };
   }
 
-  abstract run(kit: SourceKit, sheet: ItemSheet, folder: ItemFolder): void;
+  abstract run(kit: SourceKit, sheet: Record<string, string>, folder: ItemFolder): void;
 }

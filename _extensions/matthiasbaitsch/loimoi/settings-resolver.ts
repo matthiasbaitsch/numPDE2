@@ -19,7 +19,7 @@ export class SettingsResolver {
       const configuration = Configuration.read(this.learningMaterialFolder);
       this.course = {
         shelfName: configuration.getString("shelf"),
-        site: configuration.getString("site", gitHubPages(this.learningMaterialFolder) ?? "site-not-set"),
+        site: configuration.getOptionalString("site") ?? gitHubPages(this.learningMaterialFolder),
         sourceMaterialFolder: this.sourceMaterialFolder(configuration.getOptionalString("source-material")),
       };
     }
@@ -41,6 +41,7 @@ export class SettingsResolver {
     const outputPath = (project["output-dir"] ?? ".") as string;
     const lang = configuration.getString("lang", (quarto.lang as string | undefined) ?? Conventions.lang(name) ?? "en");
     const course = this.courseSettings();
+    const outputUrl = siteUrl(course.site, outputPath);
 
     return {
       baseNamePattern: eachItem.getString("base-name"),
@@ -53,9 +54,11 @@ export class SettingsResolver {
       linkFormat: configuration.getString("link-format"),
       namePattern: eachItem.getString("name"),
       outputFolder: join(folder, outputPath),
+      outputUrl,
       recipe,
       shelfFolder: join(folder, course.shelfName),
-      site: course.site,
+      shelfUrl: outputUrl === undefined ? undefined : `${outputUrl}/${course.shelfName}`,
+      site: course.site ?? "site-not-set",
       sourceMaterialFolder: course.sourceMaterialFolder,
       subfolderName,
       words: words(lang, folder),
@@ -103,6 +106,13 @@ function quartoConfig(folder: string): Yaml {
     throw new Error(`quarto inspect failed in ${folder}: ${new TextDecoder().decode(output.stderr)}`);
   }
   return JSON.parse(new TextDecoder().decode(output.stdout)).config as Yaml;
+}
+
+// The URL of the output folder: the first folder in `outputPath` is the one published at `site`, the rest the path in the
+// URL, `../../__output/exercises` → `<site>/exercises`; undefined without `site` or if there is no such folder
+function siteUrl(site: string | undefined, outputPath: string): string | undefined {
+  const folders = outputPath.split("/").filter((name) => !["", ".", ".."].includes(name));
+  return site === undefined || folders.length === 0 ? undefined : [site, ...folders.slice(1)].join("/");
 }
 
 // `git@github.com:user/repo.git` or `https://github.com/user/repo` → `https://user.github.io/repo`;

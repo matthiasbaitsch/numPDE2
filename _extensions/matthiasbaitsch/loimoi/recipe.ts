@@ -2,9 +2,8 @@ import { Action } from "./actions/action.ts";
 import { ArchiveAction } from "./actions/archive-action.ts";
 import { NotebookAction } from "./actions/notebook-action.ts";
 import { QuartoFileAction } from "./actions/quarto-file-action.ts";
-import { ItemFolder } from "./item-folder.ts";
+import { ZipFoldersAction } from "./actions/zip-folders-action.ts";
 import type { Job } from "./job-planner.ts";
-import { join } from "jsr:@std/path@1";
 import { configFile, readYaml, Yaml } from "./utilities.ts";
 
 // A recipe file with the recipe it includes resolved
@@ -32,17 +31,12 @@ export class Recipe {
     );
   }
 
-  // In the folder of the item on the shelf, only the actions that run for its kit; the values from `provides` are
-  // known before the first action runs
-  run(job: Job, shelfFolder: string): void {
-    const folder = new ItemFolder(join(shelfFolder, job.sheet["folder-name"]));
-    Deno.mkdirSync(folder.folder);
-    const actions = this.procedure.filter((action) => action.runs(job.kit));
+  // In the folder of the job; the values from `provides` are known before the first action runs
+  run(job: Job): void {
+    Deno.mkdirSync(job.folder.folder);
     const values = { ...job.sheet };
-    for (const action of actions) {
-      if (action.provides !== undefined) values[action.provides] = action.file(values);
-    }
-    for (const action of actions) action.run(job.kit, values, folder);
+    for (const action of this.procedure) Object.assign(values, action.providedPlaceholder(job.kit, values));
+    for (const action of this.procedure) action.run(job.kit, values, job.folder);
   }
 }
 
@@ -72,9 +66,10 @@ function fillParameters(value: unknown, parameters: Yaml): unknown {
   return value;
 }
 
-// An entry of `procedure`, by its key `action`: `quarto-file`, `notebook` or `archive`
+// An entry of `procedure`, by its key `action`: `quarto-file`, `notebook`, `archive` or `zip-folders`
 function createAction(settings: Yaml, collectionFolder: string, copyFolders: string[]): Action {
   if (settings.action === "archive") return new ArchiveAction(settings, collectionFolder);
   if (settings.action === "notebook") return new NotebookAction(settings);
+  if (settings.action === "zip-folders") return new ZipFoldersAction(settings);
   return new QuartoFileAction(settings, copyFolders);
 }

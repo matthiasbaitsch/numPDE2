@@ -1,4 +1,4 @@
-// Executable cells become code cells, everything else markdown
+// Executable cells become code cells, without their `#|` options (Jupyter ignores them), everything else markdown
 
 import { QmdNode } from "./qmd-node.ts";
 import { Yaml } from "./utilities.ts";
@@ -25,7 +25,8 @@ export function jupyterNotebook(header: Yaml, nodes: QmdNode[]): Record<string, 
     if (node.isExecutable()) {
       flush();
       language ||= node.language;
-      cells.push({ ...cell("code", node.lines.slice(1, -1)), outputs: [], execution_count: null });
+      const code = node.lines.slice(1, -1).filter((line) => !line.startsWith("#|"));
+      cells.push({ ...cell("code", code), outputs: [], execution_count: null });
     } else if (node.isDiv()) {
       node.children.forEach(visit); // a notebook has no divs
     } else {

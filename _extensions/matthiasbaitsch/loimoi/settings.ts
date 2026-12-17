@@ -3,7 +3,7 @@ import type { Recipe } from "./recipe.ts";
 
 export interface CourseSettings {
   shelfName: string;
-  site: string;
+  site?: string; // undefined if neither set nor a GitHub remote
   sourceMaterialFolder: string;
 }
 
@@ -18,8 +18,10 @@ export interface CollectionSettings {
   linkFormat: string;
   namePattern: string;
   outputFolder: string;
+  outputUrl?: string; // `outputFolder` on the published site, undefined without `site` or `output-dir`
   recipe: Recipe;
   shelfFolder: string;
+  shelfUrl?: string; // the shelf below `outputUrl`
   site: string;
   sourceMaterialFolder: string;
   subfolderName: string;

@@ -16,7 +16,7 @@ export class Collection {
   make(): void {
     const jobs = new JobPlanner(this).jobs();
     this.prepareShelf();
-    for (const job of jobs) this.settings.recipe.run(job, this.settings.shelfFolder);
+    for (const job of jobs) this.settings.recipe.run(job);
   }
 
   // The items of the last run removed

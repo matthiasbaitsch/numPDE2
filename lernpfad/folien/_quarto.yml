@@ -3,9 +3,6 @@ project:
   output-dir: ../../__output/lernpfad/folien
   render:
     - c/**/*.qmd
-  # Die Notebooks sind auf den Folien absolut verlinkt, Quarto findet sie deshalb nicht von selbst
-  resources:
-    - "c/**/*.zip"
 
 metadata-files:
   - ../_common.yml
