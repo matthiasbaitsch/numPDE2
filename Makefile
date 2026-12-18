@@ -31,10 +31,11 @@ write-teacher-link-pages:
 	quarto run _extensions/matthiasbaitsch/loimoi/write-teacher-link-pages.ts lernpfad
 
 # Check the published pages from the link page of loi-moi (written by write-teacher-link-pages) and the links on
-# them, with lychee (brew install lychee), also run on GitHub after deploying
+# them, with lychee (brew install lychee), also run on GitHub after deploying. At least 200 ms between requests to the
+# same host, otherwise GitHub Pages answers single requests with 503
 check-links:
 	grep -o 'https://matthiasbaitsch\.github\.io/[^"<]*\.html' lernpfad/links-site.html | sort -u \
-		| xargs lychee --no-progress --max-retries 5 --retry-wait-time 10
+		| xargs lychee --no-progress --host-request-interval 200ms --max-retries 5 --retry-wait-time 10
 
 # Check the links in the Moodle course (URL activities and texts) through the web service, only locally: token in
 # ~/.config/moodle/token (not in the repo), sent by POST. jq unescapes the JSON, links to Moodle itself are skipped
